@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { supabase } from './supabase';
+import { fetchAllBundles, fetchGroupBundle } from './api';
+import type { GroupBundle } from './types';
+
+const GROUP_TABLES = ['players', 'room_scores', 'nights', 'verdicts'] as const;
+
+/** Loads a value and re-loads it whenever any watched table changes (debounced). */
+function useLive<T>(load: () => Promise<T>, channelName: string, subscribe: (ch: ReturnType<typeof supabase.channel>, onChange: () => void) => void) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const reload = useCallback(async () => {
+    try {
+      setData(await load());
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [load]);
+
+  useEffect(() => {
+    reload();
+    const onChange = () => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(reload, 150);
+    };
+    // Unique per mount: StrictMode remounts before the old channel is torn down.
+    const ch = supabase.channel(`${channelName}-${crypto.randomUUID()}`);
+    subscribe(ch, onChange);
+    ch.subscribe();
+    return () => {
+      window.clearTimeout(timer.current);
+      supabase.removeChannel(ch);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reload, channelName]);
+
+  return { data, error, reload };
+}
+
+export function useGroupBundle(id: string) {
+  const load = useCallback(() => fetchGroupBundle(id), [id]);
+  return useLive<GroupBundle>(load, `group-${id}`, (ch, onChange) => {
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'groups', filter: `id=eq.${id}` }, onChange);
+    for (const table of GROUP_TABLES) {
+      ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `group_id=eq.${id}` }, onChange);
+    }
+  });
+}
+
+export function useAllGroups() {
+  return useLive<GroupBundle[]>(fetchAllBundles, 'all-groups', (ch, onChange) => {
+    for (const table of ['groups', 'players', 'room_scores'] as const) {
+      ch.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
+    }
+  });
+}
+
+/** Wraps an async action with busy + error state for buttons. */
+export function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
+    setBusy(true);
+    setError(null);
+    try {
+      return await fn();
+    } catch (e) {
+      setError((e as Error).message);
+      return undefined;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+  return { busy, error, run, setError };
+}

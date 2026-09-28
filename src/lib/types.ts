@@ -1,0 +1,75 @@
+export type Stage = 'room' | 'night' | 'vote' | 'verdict' | 'finale';
+export type DeathCause = 'night' | 'vote' | 'chorus' | 'override';
+export type Outcome = 'correct' | 'incorrect' | 'tie' | 'skipped';
+
+export interface Group {
+  id: string;
+  number: number;
+  name: string;
+  photo_path: string | null;
+  photo_aspect: number | null;
+  marker_size: number;
+  round: number;
+  stage: Stage;
+  curse_marks: number;
+  chorus: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Player {
+  id: string;
+  group_id: string;
+  seat: number;
+  name: string;
+  alive: boolean;
+  died_round: number | null;
+  died_cause: DeathCause | null;
+  marker_x: number | null;
+  marker_y: number | null;
+}
+
+export interface RoomScore {
+  group_id: string;
+  round: number;
+  raw_points: number;
+  marks_at_entry: number;
+}
+
+export interface Night {
+  group_id: string;
+  round: number;
+  victim_ids: string[];
+  chorus_triggered: boolean;
+}
+
+export interface Verdict {
+  group_id: string;
+  round: number;
+  outcome: Outcome;
+  accused_id: string | null;
+}
+
+export interface Settings {
+  score_mode: 'flat' | 'multiplier';
+  flat_per_mark: number;
+  mult_per_mark: number;
+}
+
+export interface LogEntry {
+  id: number;
+  group_id: string;
+  at: string;
+  message: string;
+}
+
+export interface GroupBundle {
+  group: Group;
+  players: Player[];
+  scores: RoomScore[];
+  nights: Night[];
+  verdicts: Verdict[];
+  settings: Settings;
+}
+
+export const ROUNDS = 4;

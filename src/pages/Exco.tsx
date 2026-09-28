@@ -1,0 +1,174 @@
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../lib/api';
+import { useAction, useAllGroups } from '../lib/hooks';
+import { groupTitle, stageLabel, totalPoints } from '../lib/scoring';
+import type { GroupBundle, Settings } from '../lib/types';
+import { Back, ErrorLine, HoldButton } from '../components/ui';
+
+const PIN_KEY = 'mors.exco-pin';
+
+function readPin() {
+  try {
+    return sessionStorage.getItem(PIN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function Exco() {
+  const [pin, setPin] = useState<string | null>(readPin);
+  if (!pin) return <PinGate onPin={setPin} />;
+  const lock = () => {
+    try { sessionStorage.removeItem(PIN_KEY); } catch { /* private mode */ }
+    setPin(null);
+  };
+  return <ExcoBoard pin={pin} onLock={lock} />;
+}
+
+function PinGate({ onPin }: { onPin: (p: string) => void }) {
+  const { busy, error, run, setError } = useAction();
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const p = String(new FormData(e.currentTarget).get('pin'));
+    const ok = await run(() => api.excoVerify(p));
+    if (ok) {
+      try { sessionStorage.setItem(PIN_KEY, p); } catch { /* private mode */ }
+      onPin(p);
+    } else if (ok === false) setError('Wrong passcode.');
+  };
+  return (
+    <>
+      <Back to="/">Groups</Back>
+      <h1>EXCO view</h1>
+      <form className="form" onSubmit={submit}>
+        <label>Passcode<input name="pin" type="password" inputMode="numeric" autoComplete="off" required /></label>
+        <ErrorLine error={error} />
+        <button className="btn btn-primary btn-block" disabled={busy}>Unlock</button>
+      </form>
+    </>
+  );
+}
+
+function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
+  const { data, error, reload } = useAllGroups();
+
+  const byStage = new Map<string, number>();
+  for (const b of data ?? []) {
+    const label = stageLabel(b.group, b.players);
+    byStage.set(label, (byStage.get(label) ?? 0) + 1);
+  }
+
+  return (
+    <>
+      <div className="row-between">
+        <Back to="/">Groups</Back>
+        <button className="btn btn-ghost btn-sm" onClick={onLock}>Lock</button>
+      </div>
+      <h1>EXCO view</h1>
+      <ErrorLine error={error} />
+      {data && (
+        <>
+          <p className="muted">
+            {data.length} group{data.length === 1 ? '' : 's'} ·{' '}
+            {[...byStage].map(([k, v]) => `${v} in ${k}`).join(' · ') || 'none yet'} · updates live
+          </p>
+          <section>
+            {data.map((b) => <GroupRow key={b.group.id} bundle={b} pin={pin} reload={reload} />)}
+          </section>
+          <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
+        </>
+      )}
+    </>
+  );
+}
+
+function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string; reload: () => Promise<void> }) {
+  const { group: g, players, scores, settings } = b;
+  const [wolves, setWolves] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
+
+  const reveal = async () => {
+    const names = await run(() => api.excoWerewolves(pin, g.id));
+    if (names) setWolves(names.join(', '));
+  };
+
+  const act = async (msg: string, fn: () => Promise<void>) => {
+    if (!confirm(msg)) return;
+    await run(fn);
+    await reload();
+  };
+
+  return (
+    <div className="card">
+      <div className="row-between">
+        <Link to={`/g/${g.id}`}><strong>{groupTitle(g)}</strong></Link>
+        <span className="chip">{stageLabel(g, players)}</span>
+      </div>
+      <p className="muted">
+        {players.filter((p) => p.alive).length}/{players.length} living · {g.curse_marks} marks ·{' '}
+        {totalPoints(scores, settings)} pts{g.chorus ? ' · chorus' : ''}
+      </p>
+      <div className="btn-row">
+        <HoldButton onHold={reveal} onRelease={() => setWolves(null)}>Hold to see werewolves</HoldButton>
+        <button className="btn btn-ghost btn-sm" disabled={busy}
+          onClick={() => act(`Reset ${groupTitle(g)} to room 1? All deaths, votes, marks and points are cleared. Roster, photo and roles stay.`, () => api.excoReset(pin, g.id))}>
+          Reset progress
+        </button>
+        <button className="btn btn-ghost btn-sm" disabled={busy}
+          onClick={() => act(`Reassign werewolves in ${groupTitle(g)}?`, () => api.excoReroll(pin, g.id))}>
+          Reassign roles
+        </button>
+        <button className="btn btn-danger btn-sm" disabled={busy}
+          onClick={() => act(`Delete ${groupTitle(g)} permanently?`, () => api.excoDelete(pin, g.id))}>
+          Delete
+        </button>
+      </div>
+      {wolves != null && <p className="reveal-out">Werewolves: {wolves || 'none'}</p>}
+      <ErrorLine error={error} />
+    </div>
+  );
+}
+
+function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Settings; reload: () => Promise<void> }) {
+  const [s, setS] = useState<Settings>(settings ?? { score_mode: 'flat', flat_per_mark: 5, mult_per_mark: 0.1 });
+  const { busy, error, run } = useAction();
+  const [saved, setSaved] = useState(false);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaved(false);
+    const ok = await run(async () => { await api.excoSetSettings(pin, s); return true; });
+    if (ok) { setSaved(true); await reload(); }
+  };
+
+  return (
+    <section className="card">
+      <h3>Curse-mark scoring</h3>
+      <p className="hint">Provisional until the activities team settles the formula. Applies to every group’s total.</p>
+      <form className="form" onSubmit={save}>
+        <label>
+          Mode
+          <select value={s.score_mode} onChange={(e) => setS({ ...s, score_mode: e.target.value as Settings['score_mode'] })}>
+            <option value="flat">Flat deduction per mark</option>
+            <option value="multiplier">Percentage per mark</option>
+          </select>
+        </label>
+        {s.score_mode === 'flat' ? (
+          <label>
+            Points deducted per mark
+            <input type="number" min={0} value={s.flat_per_mark} onChange={(e) => setS({ ...s, flat_per_mark: Number(e.target.value) })} />
+          </label>
+        ) : (
+          <label>
+            Percent lost per mark
+            <input type="number" min={0} max={100} value={Math.round(s.mult_per_mark * 100)}
+              onChange={(e) => setS({ ...s, mult_per_mark: Number(e.target.value) / 100 })} />
+          </label>
+        )}
+        <ErrorLine error={error} />
+        <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save scoring'}</button>
+      </form>
+    </section>
+  );
+}
