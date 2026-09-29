@@ -196,3 +196,19 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .vote-progress { text-align: left; margin: 16px 0; }
 
 .wolf-select { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+
+/* design gallery (admin) */
+.gal-controls label { display: block; margin: 0 0 12px; font-weight: 600; font-size: .92rem; }
+.gal-controls label.btn { display: inline-flex; margin: 0; }
+.gal-controls .chips { margin-bottom: 0; }
+.gal-section { border-top: 1px solid var(--line); padding-top: 16px; scroll-margin-top: 12px; }
+.gal-section .inline { flex-wrap: wrap; margin-bottom: 8px; }
+.gal-section .inline > label { min-width: 160px; }
+.gal-label { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin: 6px 0; }
+.gal-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.gal-spec { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.gal-spec--wide { min-width: 0; }
+.gal-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.gal-pp { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.gal-pp--lg { grid-template-columns: 1fr; }
+.gal-cross { position: relative; width: 120px; aspect-ratio: 1; background: var(--surface-2); border-radius: 6px; }

@@ -8,7 +8,7 @@ import { Back, Loading } from './components/ui';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
 import { Join } from './pages/Join';
-import { Play, PlayPassportDetail, PlayPassports } from './pages/Play';
+import { Play } from './pages/Play';
 import { Dashboard } from './pages/Dashboard';
 import { PhotoUpload } from './pages/PhotoUpload';
 import { Calibrate } from './pages/Calibrate';
@@ -19,6 +19,7 @@ import { Passports, PassportDetail } from './pages/Passports';
 import { Manage } from './pages/Manage';
 import { Finale } from './pages/Finale';
 import { Exco } from './pages/Exco';
+import { Gallery } from './pages/Gallery';
 
 export interface GroupPageProps {
   bundle: GroupBundle;
@@ -79,9 +80,9 @@ export function App() {
           <Route path="/join" element={<Join />} />
           <Route path="/join/:code" element={<Join />} />
           <Route path="/play" element={<Play />} />
-          <Route path="/play/passports" element={<PlayPassports />} />
-          <Route path="/play/passports/:pid" element={<PlayPassportDetail />} />
+          <Route path="/play/*" element={<Navigate to="/play" replace />} />
           <Route path="/admin" element={<Exco />} />
+          <Route path="/admin/gallery" element={<Gallery />} />
           <Route path="/exco" element={<Navigate to="/admin" replace />} />
           {groupRoutes.map(([path, Page]) => (
             <Route key={path} path={`/g/:id/${path}`} element={<Page />} />

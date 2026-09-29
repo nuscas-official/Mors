@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
+import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { CrossSvg } from '../components/PhotoStage';
 import { Back, ErrorLine } from '../components/ui';
@@ -54,7 +55,7 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
         <p className="muted">The group has chosen</p>
         <div className="verdict-face">
           <Face group={g} player={accused} className="verdict-photo" />
-          {revealed && correct && (
+          {revealed && (
             <div className="xo xo--anim" style={{ ['--d' as string]: '0.2s' }}>
               <CrossSvg />
             </div>
@@ -62,10 +63,12 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
         </div>
         <p className="name-lg">{accused.name}</p>
         {revealed && (
-          <p className="big-line later" style={{ ['--d' as string]: correct ? '1.2s' : '0.1s' }}>
+          <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
             {correct
               ? 'The mask slips. A werewolf is unmasked, and the curse loosens by one mark.'
-              : 'An innocent guest. The werewolf is still among you.'}
+              : players.some((p) => p.died_cause === 'chorus' && p.died_round === g.round)
+                ? 'An innocent guest, and the last of the living. The curse deepens by one mark, and the whole group now walks as spirits: the chorus.'
+                : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the werewolf is still among you.'}
           </p>
         )}
       </>
@@ -78,6 +81,7 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
     <div className="show">
       <p className="chip">Verdict {g.round}</p>
       <h1>The vote</h1>
+      <DeathPhoto group={g} players={players} />
       {body}
       {needsReveal ? (
         <button className="btn btn-primary btn-block" onClick={() => setRevealed(true)}>Reveal the verdict</button>

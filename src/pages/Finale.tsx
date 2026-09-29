@@ -3,6 +3,7 @@ import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { adjustedPoints, formulaLabel, groupTitle, totalPoints } from '../lib/scoring';
 import { ROUNDS } from '../lib/types';
+import { DeathPhoto } from '../components/DeathPhoto';
 import { Back, ErrorLine } from '../components/ui';
 
 export function Finale({ bundle }: GroupPageProps) {
@@ -33,6 +34,7 @@ export function Finale({ bundle }: GroupPageProps) {
       <h1>Finale handoff</h1>
       <p className="muted">Show this to the finale team.</p>
       <ErrorLine error={error} />
+      <DeathPhoto group={g} players={players} />
 
       <div className="stats">
         <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Final points</span></div>

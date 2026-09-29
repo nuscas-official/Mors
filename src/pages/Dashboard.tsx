@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { adjustedPoints, formulaLabel, groupTitle, stageLabel, totalPoints } from '../lib/scoring';
 import { ROUNDS, type GroupBundle, type Player } from '../lib/types';
+import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
 
@@ -25,6 +26,8 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
         <div className="stat stat--curse"><b>{g.curse_marks}</b><span>Curse marks</span></div>
         <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
       </div>
+
+      {g.stage !== 'lobby' && <DeathPhoto group={g} players={players} />}
 
       <NextStep bundle={bundle} reload={reload} />
 

@@ -4,6 +4,7 @@ import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import type { Player } from '../lib/types';
+import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
 
@@ -68,6 +69,7 @@ export function Vote({ bundle, reload }: GroupPageProps) {
     <div className="show">
       <p className="chip">Vote {g.round}</p>
       <h1>{waiting.length ? 'Vote on your phones' : 'All votes are sealed'}</h1>
+      <DeathPhoto group={g} players={players} />
       <p className="big-line">{sealed.length} of {living.length} votes sealed</p>
 
       <ul className="list roster vote-progress">
@@ -137,7 +139,7 @@ function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundl
     );
   }
 
-  const candidates = players.filter((p) => p.alive && p.id !== voter.id);
+  const candidates = players.filter((p) => p.alive);
   return (
     <div className="show">
       <p className="chip">Vote {g.round} · private</p>

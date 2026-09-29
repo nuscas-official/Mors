@@ -5,14 +5,20 @@ import { saveSeat, seat as readSeat, type Seat } from '../lib/device';
 import { useAction, useGroupBundle } from '../lib/hooks';
 import { groupTitle } from '../lib/scoring';
 import { ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types';
+import { DeathPhoto, shownAlive } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
+import { Passport } from '../components/Passport';
 import { ErrorLine, Loading } from '../components/ui';
-import { PassportDetail, Passports } from './Passports';
+import { usePassportMarks } from './Passports';
 
 /**
  * A player's own phone. It follows the group's stage live, and during a vote
  * it shows this player's private ballot. It never shows roles or results
  * ahead of the Group Leader's reveal.
+ *
+ * Once the game starts the phone always shows the group photo with the revealed
+ * deaths crossed out, and this player's own passport. Only their own: to compare
+ * passports, players look at each other's phones.
  */
 export function Play() {
   const s = readSeat();
@@ -42,29 +48,23 @@ function PlayFor({ seat }: { seat: Seat }) {
   return (
     <div className="show">
       <p className="chip">{groupTitle(g)}</p>
-      <div className="me">
-        <Face group={g} player={me} className="me-face" />
-        <p className="name">{me.name}</p>
-        <p className="muted">{shownAlive(g, me) ? 'Living guest' : 'Spirit'}</p>
-      </div>
+      {g.stage === 'lobby' ? (
+        <div className="me">
+          <Face group={g} player={me} className="me-face" />
+          <p className="name">{me.name}</p>
+        </div>
+      ) : (
+        <>
+          <DeathPhoto group={g} players={data.players} />
+          <OwnPassport group={g} me={me} token={seat.token} />
+        </>
+      )}
       <StageView bundle={data} me={me} seat={seat} />
-      {g.stage !== 'lobby' && <Link className="btn btn-block mt" to="/play/passports">Passports</Link>}
       <p className="hint ogl-link">
         <button className="linkish" onClick={leave}>Leave group</button>
       </p>
     </div>
   );
-}
-
-/**
- * Deaths stay hidden on phones until the Group Leader has moved past the reveal they
- * belong to, so a victim's own screen doesn't spoil the night or the verdict.
- */
-function shownAlive(g: Group, p: Player) {
-  if (p.alive || p.died_round !== g.round) return p.alive;
-  if (g.stage === 'night') return p.died_cause === 'night' || p.died_cause === 'chorus';
-  if (g.stage === 'verdict') return p.died_cause === 'vote';
-  return false;
 }
 
 function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: Seat }) {
@@ -113,7 +113,7 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
   const { group: g, players } = bundle;
   const [choice, setChoice] = useState<string | null>(null);
   const { busy, error, run } = useAction();
-  const candidates = players.filter((p) => p.alive && p.id !== me.id);
+  const candidates = players.filter((p) => p.alive);
 
   const seal = async () => {
     if (!choice) return;
@@ -143,24 +143,17 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
   );
 }
 
-/** Every player can study the whole group's passports: they are the main clue. */
-function withSeat(Page: typeof Passports | typeof PassportDetail) {
-  return function PassportRoute() {
-    const s = readSeat();
-    if (!s) return <Navigate to="/join" replace />;
-    return <PassportLoader seat={s} Page={Page} />;
-  };
+function OwnPassport({ group: g, me, token }: { group: Group; me: Player; token: string }) {
+  const { faded, error } = usePassportMarks(g.id, token);
+  const alive = shownAlive(g, me);
+  return (
+    <div className="me">
+      <ErrorLine error={error} />
+      {faded && <Passport group={g} player={{ ...me, alive }} faded={faded.has(me.id)} large />}
+      <p className="muted">{alive ? 'Living guest' : 'Spirit'}</p>
+    </div>
+  );
 }
-
-function PassportLoader({ seat, Page }: { seat: Seat; Page: typeof Passports | typeof PassportDetail }) {
-  const { data, error } = useGroupBundle(seat.groupId);
-  if (!data) return <Loading error={error} />;
-  if (data.group.stage === 'lobby') return <Navigate to="/play" replace />;
-  return <Page bundle={data} base="/play" token={seat.token} />;
-}
-
-export const PlayPassports = withSeat(Passports);
-export const PlayPassportDetail = withSeat(PassportDetail);
 
 function Gone() {
   return (

@@ -29,12 +29,15 @@ check-in, four room/night cycles, and the finale handoff. Every player votes on 
 3. **Votes happen on each player's phone.** The Group Leader screen shows who has sealed a ballot. A player without a phone,
    or with a dead one, votes on the Group Leader's phone with *Vote here*. A player who switches phones gets
    *Unlink phone* in Overrides and then rejoins with the same code and name.
-4. **Every player can view all the passports** from a *Passports* button on their phone once the game starts. They
-   are the main clue, so players compare them side by side, including their own. The database only returns
-   the tell (which photos are faded) to the Group Leader or to a phone that joined that group, never to outsiders.
-   This needs the `20260929130000_player_passports.sql` migration.
+4. **Each phone shows only its own player's passport**, always on screen once the game starts. Passports are the
+   main clue, so to compare them players have to look at each other's phones. The database returns the tell
+   (whether a photo is faded) for every player only to the Group Leader. A player's phone gets only its own row,
+   so no phone can read anyone else's tell from the network. This needs the
+   `20260929150000_own_passport_only.sql` migration.
 5. **Phones never jump ahead of the Group Leader.** A player's own screen follows the stage, but deaths from the night or
-   the verdict stay hidden until the Group Leader has moved past the reveal.
+   the verdict stay hidden until the Group Leader has moved past the reveal. The same rule decides which faces are
+   crossed out on the group photo, which stays on screen on every player's phone and on the Group Leader's
+   dashboard, vote, verdict and finale screens.
 
 The **admin dashboard** (`#/admin`, EXCO passcode, default `1031`) lists every group with its code, stage and
 points. While unlocked it can open any group's Group Leader screens, which is also how a Group Leader recovers after switching
@@ -62,9 +65,10 @@ phones. The home page no longer lists groups. It shows only the groups this devi
 | Werewolf count | 1 for groups under 6 players, otherwise 1 or 2 at random. |
 | Passport tell | The werewolf's passport photo is desaturated (`.face--faded`). Every group uses the same rule. |
 | Vote ties | No one is accused. The group carries on as if the guess were wrong. |
-| Self-votes | Not allowed. |
+| Self-votes | Allowed. |
 | Curse-mark scoring | Default is −5 points per mark on each room's raw score, using the marks carried *into* that room. EXCO can switch to a percentage. |
-| Chorus | When no living non-werewolf remains after a night, everyone becomes a spirit and later votes are skipped. |
+| Wrong accusations | An accused player who is not a werewolf is still eliminated, becomes a spirit, and adds one curse mark. |
+| Chorus | When no living non-werewolf remains after a night or a wrong accusation, everyone becomes a spirit and later votes are skipped. |
 | Access control | Group Leader screens need the group's Group Leader key (the creating phone) or the EXCO passcode. Votes need the player's phone token or the Group Leader key. Group and roster tables are still readable with the anon key, so anyone with devtools could list join codes. Fine for a closed event; add Supabase Auth before a wider rollout. |
 | Joining | New names only join in the lobby. After start, a phone can only claim a roster name that has no phone linked. Names match case-insensitively. |
 | Lost Group Leader phone | Open the group from the admin dashboard. There's no way to move the Group Leader key to a new phone yet. |

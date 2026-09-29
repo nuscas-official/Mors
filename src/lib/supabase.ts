@@ -13,5 +13,7 @@ export const PHOTO_BUCKET = 'group-photos';
 
 export function photoUrl(path: string | null): string | null {
   if (!path) return null;
+  // Local previews (the design gallery) pass a ready URL instead of a storage path.
+  if (/^(blob|data|https?):/.test(path)) return path;
   return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }

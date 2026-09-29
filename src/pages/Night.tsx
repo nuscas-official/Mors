@@ -3,11 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
-import type { Player } from '../lib/types';
-import { PhotoStage, type StageMarker } from '../components/PhotoStage';
+import { toMarker } from '../components/DeathPhoto';
+import { PhotoStage } from '../components/PhotoStage';
 import { Back, ErrorLine } from '../components/ui';
-
-const toMarker = (p: Player): StageMarker => ({ id: p.id, name: p.name, x: p.marker_x ?? 0, y: p.marker_y ?? 0 });
 
 export function Night({ bundle, reload }: GroupPageProps) {
   const { group: g, players, nights } = bundle;
