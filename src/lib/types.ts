@@ -14,6 +14,7 @@ export interface Group {
   stage: Stage;
   curse_marks: number;
   chorus: boolean;
+  wolf_count: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -53,10 +54,16 @@ export interface Verdict {
   accused_id: string | null;
 }
 
+export interface WolfTier {
+  min_players: number;
+  wolves: number;
+}
+
 export interface Settings {
   score_mode: 'flat' | 'multiplier';
   flat_per_mark: number;
   mult_per_mark: number;
+  wolf_tiers: WolfTier[];
 }
 
 export interface LogEntry {

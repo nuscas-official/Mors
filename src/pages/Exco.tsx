@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { excoPin, saveExcoPin } from '../lib/device';
 import { useAction, useAllGroups } from '../lib/hooks';
-import { groupTitle, stageLabel, totalPoints } from '../lib/scoring';
-import type { GroupBundle, Settings } from '../lib/types';
+import { groupTitle, stageLabel, totalPoints, wolvesFor } from '../lib/scoring';
+import type { GroupBundle, Settings, WolfTier } from '../lib/types';
 import { Back, ErrorLine, HoldButton } from '../components/ui';
 
 /**
@@ -71,6 +71,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
           <section>
             {data.map((b) => <GroupRow key={b.group.id} bundle={b} pin={pin} reload={reload} />)}
           </section>
+          {data[0] && <WolfTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
           <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
         </>
       )}
@@ -112,6 +113,15 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
           onClick={() => act(`Reset ${groupTitle(g)} to room 1? All deaths, votes, marks and points are cleared. Roster, photo and roles stay.`, () => api.excoReset(pin, g.id))}>
           Reset progress
         </button>
+        <label className="wolf-select">
+          Werewolves
+          <select value={g.wolf_count ?? ''} disabled={busy}
+            onChange={(e) => act(`Set werewolves for ${groupTitle(g)} to ${e.target.value || 'auto'}? Applies at start, or on Reassign roles.`,
+              () => api.excoSetWolfCount(pin, g.id, e.target.value ? Number(e.target.value) : null))}>
+            <option value="">Auto ({wolvesFor(players.length, settings.wolf_tiers, null)})</option>
+            {[1, 2, 3, 4].map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
+        </label>
         <button className="btn btn-ghost btn-sm" disabled={busy}
           onClick={() => act(`Reassign werewolves in ${groupTitle(g)}?`, () => api.excoReroll(pin, g.id))}>
           Reassign roles
@@ -128,7 +138,7 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
 }
 
 function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Settings; reload: () => Promise<void> }) {
-  const [s, setS] = useState<Settings>(settings ?? { score_mode: 'flat', flat_per_mark: 5, mult_per_mark: 0.1 });
+  const [s, setS] = useState<Settings>(settings ?? { score_mode: 'flat', flat_per_mark: 5, mult_per_mark: 0.1, wolf_tiers: [] });
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
 
@@ -165,6 +175,58 @@ function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Setti
         )}
         <ErrorLine error={error} />
         <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save scoring'}</button>
+      </form>
+    </section>
+  );
+}
+
+function WolfTiersForm({ pin, tiers, reload }: { pin: string; tiers: WolfTier[]; reload: () => Promise<void> }) {
+  const [rows, setRows] = useState<WolfTier[]>(tiers);
+  const { busy, error, run } = useAction();
+  const [saved, setSaved] = useState(false);
+
+  const edit = (i: number, patch: Partial<WolfTier>) => {
+    setSaved(false);
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaved(false);
+    const ok = await run(async () => { await api.excoSetWolfTiers(pin, rows); return true; });
+    if (ok) { setSaved(true); await reload(); }
+  };
+
+  return (
+    <section className="card">
+      <h3>Werewolves by group size</h3>
+      <p className="hint">
+        The highest threshold a group’s roster reaches decides how many werewolves it gets. Use the per-group
+        selector to override. Roles are drawn when a group starts, or on Reassign roles.
+      </p>
+      <form className="form" onSubmit={save}>
+        {rows.map((r, i) => (
+          <div key={i} className="btn-row">
+            <label>
+              From players
+              <input type="number" min={1} value={r.min_players} onChange={(e) => edit(i, { min_players: Number(e.target.value) })} />
+            </label>
+            <label>
+              Werewolves
+              <input type="number" min={1} max={8} value={r.wolves} onChange={(e) => edit(i, { wolves: Number(e.target.value) })} />
+            </label>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={rows.length < 2}
+              onClick={() => { setSaved(false); setRows(rows.filter((_, j) => j !== i)); }}>
+              Remove
+            </button>
+          </div>
+        ))}
+        <button type="button" className="btn btn-ghost btn-sm"
+          onClick={() => { setSaved(false); setRows([...rows, { min_players: (rows.at(-1)?.min_players ?? 0) + 1, wolves: 1 }]); }}>
+          Add threshold
+        </button>
+        <ErrorLine error={error} />
+        <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save werewolf rules'}</button>
       </form>
     </section>
   );

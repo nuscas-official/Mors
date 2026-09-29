@@ -230,7 +230,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
       </form>
       <hr />
       <p className="hint">
-        Mors will secretly make one or two players werewolves when you start. Nobody sees who, including you.
+        Mors will secretly pick the werewolves when you start. Nobody sees who, including you.
       </p>
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={start} disabled={busy}>

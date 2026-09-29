@@ -194,3 +194,5 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
   .pp-grid { grid-template-columns: 1fr; }
 }
 .vote-progress { text-align: left; margin: 16px 0; }
+
+.wolf-select { display: flex; align-items: center; gap: 6px; font-size: .85rem; }

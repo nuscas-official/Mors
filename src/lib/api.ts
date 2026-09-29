@@ -1,6 +1,6 @@
 import { supabase, PHOTO_BUCKET } from './supabase';
 import { keyFor } from './device';
-import type { GroupBundle, LogEntry, Outcome, Settings, Stage } from './types';
+import type { GroupBundle, LogEntry, Outcome, Settings, Stage, WolfTier } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -117,6 +117,9 @@ export const api = {
   excoReset: (pin: string, g: string) => rpc<void>('exco_reset', { p_pin: pin, p_group: g }),
   excoReroll: (pin: string, g: string) => rpc<void>('exco_reroll', { p_pin: pin, p_group: g }),
   excoDelete: (pin: string, g: string) => rpc<void>('exco_delete', { p_pin: pin, p_group: g }),
+  excoSetWolfTiers: (pin: string, tiers: WolfTier[]) => rpc<void>('exco_set_wolf_tiers', { p_pin: pin, p_tiers: tiers }),
+  excoSetWolfCount: (pin: string, g: string, count: number | null) =>
+    rpc<void>('exco_set_wolf_count', { p_pin: pin, p_group: g, p_count: count }),
   excoSetSettings: (pin: string, s: Settings) =>
     rpc<void>('exco_set_settings', {
       p_pin: pin,
