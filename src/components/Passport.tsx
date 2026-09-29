@@ -3,7 +3,7 @@ import type { Group, Player } from '../lib/types';
 import { Face } from './Face';
 
 /**
- * The fixed werewolf tell, identical for every group: the passport photo is
+ * The fixed tell of the Dead, identical for every group: the passport photo is
  * rendered slightly desaturated (see .face--faded in styles.css). Nothing else
  * about the passport differs.
  */

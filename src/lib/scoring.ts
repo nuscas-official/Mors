@@ -1,4 +1,4 @@
-import type { Group, Player, RoomScore, Settings, WolfTier } from './types';
+import type { Group, Player, RoomScore, Settings, DeadTier } from './types';
 
 // The curse-mark formula is still TBD with the activities team; EXCO can switch
 // between a flat deduction and a multiplier from the EXCO view.
@@ -34,7 +34,7 @@ export function stageLabel(g: Group, players?: Player[]): string {
 }
 
 /** Mirrors `_assign_wolves`: the group's override, else the highest tier its roster size reaches. */
-export function wolvesFor(n: number, tiers: WolfTier[], override: number | null): number {
+export function deadCountFor(n: number, tiers: DeadTier[], override: number | null): number {
   const tier = tiers.filter((t) => t.min_players <= n).sort((a, b) => b.min_players - a.min_players)[0];
   return Math.max(1, Math.min(override ?? tier?.wolves ?? 1, n - 1));
 }

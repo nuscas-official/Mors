@@ -4,15 +4,17 @@ import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { toMarker } from '../components/DeathPhoto';
+import { afterCrosses, isRevealed, nightDeaths, NightNews } from '../components/NightReveal';
 import { PhotoStage } from '../components/PhotoStage';
 import { Back, ErrorLine } from '../components/ui';
 
 export function Night({ bundle, reload }: GroupPageProps) {
-  const { group: g, players, nights } = bundle;
+  const { group: g } = bundle;
   const nav = useNavigate();
-  const [revealed, setRevealed] = useState(false);
+  const { night, victims, tonight, earlier } = nightDeaths(bundle);
+  // Already revealed (e.g. after a reload): replay it straight away.
+  const [revealed, setRevealed] = useState(() => isRevealed(night));
   const { busy, error, run } = useAction();
-  const night = nights.find((n) => n.round === g.round);
 
   if (g.stage !== 'night' || !night) {
     return (
@@ -23,14 +25,16 @@ export function Night({ bundle, reload }: GroupPageProps) {
     );
   }
 
-  const takenIds = new Set(night.victim_ids);
-  if (night.chorus_triggered) {
-    for (const p of players) if (p.died_cause === 'chorus' && p.died_round === g.round) takenIds.add(p.id);
-  }
-  const victims = players.filter((p) => night.victim_ids.includes(p.id));
-  const tonight = players.filter((p) => takenIds.has(p.id));
-  const earlier = players.filter((p) => !p.alive && !takenIds.has(p.id));
-  const textDelay = { '--d': `${0.6 + tonight.length * 1.3 + 0.3}s` } as CSSProperties;
+  const textDelay = { '--d': `${afterCrosses(tonight.length)}s` } as CSSProperties;
+
+  // Players' phones play the same animation once this lands.
+  const reveal = async () => {
+    const ok = await run(async () => {
+      await api.revealNight(g.id);
+      return true;
+    });
+    if (ok) setRevealed(true);
+  };
 
   const proceed = async () => {
     const stage = await run(() => api.beginVote(g.id));
@@ -53,23 +57,12 @@ export function Night({ bundle, reload }: GroupPageProps) {
       {!revealed ? (
         <>
           <p className="big-line">The lights flicker. Someone did not make it through the night…</p>
-          <button className="btn btn-primary btn-block" onClick={() => setRevealed(true)}>Reveal</button>
+          <ErrorLine error={error} />
+          <button className="btn btn-primary btn-block" onClick={reveal} disabled={busy}>Reveal</button>
         </>
       ) : (
         <div className="later" style={textDelay}>
-          <p className="big-line">
-            {victims.length === 0
-              ? 'The night passes quietly. No one was taken.'
-              : `${listNames(victims)} ${victims.length > 1 ? 'were' : 'was'} taken in the night.`}
-          </p>
-          {night.chorus_triggered && (
-            <p className="big-line">
-              No living guest remains. The whole group now walks as spirits: the chorus.
-            </p>
-          )}
-          {victims.length > 0 && !night.chorus_triggered && (
-            <p className="muted">They join the spirits. They may watch, but not answer or vote.</p>
-          )}
+          <NightNews victims={victims} chorus={night.chorus_triggered} />
           <ErrorLine error={error} />
           <button className="btn btn-primary btn-block" onClick={proceed} disabled={busy}>
             {g.chorus ? 'Continue' : 'Begin the vote'}
@@ -82,9 +75,4 @@ export function Night({ bundle, reload }: GroupPageProps) {
       </p>
     </div>
   );
-}
-
-export function listNames(ps: { name: string }[]) {
-  const n = ps.map((p) => p.name);
-  return n.length <= 1 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
 }

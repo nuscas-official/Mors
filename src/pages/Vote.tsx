@@ -6,6 +6,7 @@ import { useAction } from '../lib/hooks';
 import type { Player } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
+import { VotePicker } from '../components/VotePicker';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
@@ -54,7 +55,7 @@ export function Vote({ bundle, reload }: GroupPageProps) {
   };
 
   const skip = async () => {
-    if (!confirm('Skip this vote? The group gets no chance to catch a werewolf this round.')) return;
+    if (!confirm('Skip this vote? The group gets no chance to catch one of the Dead this round.')) return;
     const ok = await run(async () => {
       await api.skipVote(g.id);
       return true;
@@ -139,19 +140,11 @@ function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundl
     );
   }
 
-  const candidates = players.filter((p) => p.alive);
   return (
     <div className="show">
       <p className="chip">Vote {g.round} · private</p>
       <h1>{voter.name}, who do you suspect?</h1>
-      <div className="ballot">
-        {candidates.map((p) => (
-          <button key={p.id} className={choice === p.id ? 'sel' : ''} onClick={() => setChoice(p.id)}>
-            <Face group={g} player={p} className="ballot-face" />
-            {p.name}
-          </button>
-        ))}
-      </div>
+      <VotePicker group={g} players={players} choice={choice} onChoose={setChoice} />
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
         Seal my vote and hand back

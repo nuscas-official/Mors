@@ -1,6 +1,6 @@
 import { supabase, PHOTO_BUCKET } from './supabase';
 import { keyFor } from './device';
-import type { GroupBundle, LogEntry, Outcome, Settings, Stage, WolfTier } from './types';
+import type { GroupBundle, LogEntry, Outcome, Settings, Stage, DeadTier } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -86,6 +86,7 @@ export const api = {
     rpc<void>('log_room_points', { p_group: g, p_key: k(g), p_round: round, p_raw: raw, p_marks: marks ?? null }),
   resolveNight: (g: string) =>
     rpc<{ victims: string[]; chorus: boolean }>('resolve_night', { p_group: g, p_key: k(g) }),
+  revealNight: (g: string) => rpc<void>('reveal_night', { p_group: g, p_key: k(g) }),
   beginVote: (g: string) => rpc<Stage>('begin_vote', { p_group: g, p_key: k(g) }),
   /** `token` is the player's phone token; omit it to vote on the Group Leader's device. */
   castVote: (g: string, voter: string, suspect: string, token?: string) =>
@@ -113,12 +114,12 @@ export const api = {
     rpc<void>('set_stage', { p_group: g, p_key: k(g), p_round: round, p_stage: stage }),
 
   excoVerify: (pin: string) => rpc<boolean>('exco_verify', { p_pin: pin }),
-  excoWerewolves: (pin: string, g: string) => rpc<string[]>('exco_werewolves', { p_pin: pin, p_group: g }),
+  excoTheDead: (pin: string, g: string) => rpc<string[]>('exco_werewolves', { p_pin: pin, p_group: g }),
   excoReset: (pin: string, g: string) => rpc<void>('exco_reset', { p_pin: pin, p_group: g }),
   excoReroll: (pin: string, g: string) => rpc<void>('exco_reroll', { p_pin: pin, p_group: g }),
   excoDelete: (pin: string, g: string) => rpc<void>('exco_delete', { p_pin: pin, p_group: g }),
-  excoSetWolfTiers: (pin: string, tiers: WolfTier[]) => rpc<void>('exco_set_wolf_tiers', { p_pin: pin, p_tiers: tiers }),
-  excoSetWolfCount: (pin: string, g: string, count: number | null) =>
+  excoSetDeadTiers: (pin: string, tiers: DeadTier[]) => rpc<void>('exco_set_wolf_tiers', { p_pin: pin, p_tiers: tiers }),
+  excoSetDeadCount: (pin: string, g: string, count: number | null) =>
     rpc<void>('exco_set_wolf_count', { p_pin: pin, p_group: g, p_count: count }),
   excoSetSettings: (pin: string, s: Settings) =>
     rpc<void>('exco_set_settings', {

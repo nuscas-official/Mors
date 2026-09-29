@@ -45,6 +45,9 @@ export interface Night {
   round: number;
   victim_ids: string[];
   chorus_triggered: boolean;
+  created_at: string;
+  /** When the Group Leader tapped Reveal. Stale once older than created_at (a re-resolved night). */
+  revealed_at: string | null;
 }
 
 export interface Verdict {
@@ -54,7 +57,7 @@ export interface Verdict {
   accused_id: string | null;
 }
 
-export interface WolfTier {
+export interface DeadTier {
   min_players: number;
   wolves: number;
 }
@@ -63,7 +66,7 @@ export interface Settings {
   score_mode: 'flat' | 'multiplier';
   flat_per_mark: number;
   mult_per_mark: number;
-  wolf_tiers: WolfTier[];
+  wolf_tiers: DeadTier[];
 }
 
 export interface LogEntry {

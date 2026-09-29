@@ -7,7 +7,7 @@ import { Passport } from '../components/Passport';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
- * Which passports are faded (the werewolf tell). With a player's phone token the
+ * Which passports are faded (the tell of the Dead). With a player's phone token the
  * database returns only that player's own row; without one, the Group Leader key
  * returns every row.
  */

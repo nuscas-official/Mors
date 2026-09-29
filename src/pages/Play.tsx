@@ -3,10 +3,12 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { saveSeat, seat as readSeat, type Seat } from '../lib/device';
 import { useAction, useGroupBundle } from '../lib/hooks';
-import { groupTitle } from '../lib/scoring';
+import { groupTitle, totalPoints } from '../lib/scoring';
 import { ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto, shownAlive } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
+import { VotePicker } from '../components/VotePicker';
+import { isRevealed, NightLightbox } from '../components/NightReveal';
 import { Passport } from '../components/Passport';
 import { ErrorLine, Loading } from '../components/ui';
 import { usePassportMarks } from './Passports';
@@ -45,6 +47,9 @@ function PlayFor({ seat }: { seat: Seat }) {
   if (!me) return <Gone />;
 
   const { group: g } = data;
+  const nightRevealed = g.stage === 'night' && isRevealed(data.nights.find((n) => n.round === g.round));
+  // The ballot has its own darkened photo, so the plain one steps aside.
+  const balloting = g.stage === 'vote' && me.alive && me.voted_round !== g.round;
   return (
     <div className="show">
       <p className="chip">{groupTitle(g)}</p>
@@ -55,11 +60,13 @@ function PlayFor({ seat }: { seat: Seat }) {
         </div>
       ) : (
         <>
-          <DeathPhoto group={g} players={data.players} />
-          <OwnPassport group={g} me={me} token={seat.token} />
+          <GroupStats bundle={data} nightRevealed={nightRevealed} />
+          {!balloting && <DeathPhoto group={g} players={data.players} nightRevealed={nightRevealed} />}
+          <OwnPassport group={g} me={me} token={seat.token} nightRevealed={nightRevealed} />
         </>
       )}
       <StageView bundle={data} me={me} seat={seat} />
+      <NightLightbox bundle={data} />
       <p className="hint ogl-link">
         <button className="linkish" onClick={leave}>Leave group</button>
       </p>
@@ -113,7 +120,6 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
   const { group: g, players } = bundle;
   const [choice, setChoice] = useState<string | null>(null);
   const { busy, error, run } = useAction();
-  const candidates = players.filter((p) => p.alive);
 
   const seal = async () => {
     if (!choice) return;
@@ -127,14 +133,7 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
     <>
       <h1>Who do you suspect?</h1>
       <p className="muted">Your vote is secret. Keep your screen to yourself.</p>
-      <div className="ballot">
-        {candidates.map((p) => (
-          <button key={p.id} className={choice === p.id ? 'sel' : ''} onClick={() => setChoice(p.id)}>
-            <Face group={g} player={p} className="ballot-face" />
-            {p.name}
-          </button>
-        ))}
-      </div>
+      <VotePicker group={g} players={players} choice={choice} onChoose={setChoice} />
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
         Seal my vote
@@ -143,9 +142,22 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
   );
 }
 
-function OwnPassport({ group: g, me, token }: { group: Group; me: Player; token: string }) {
+/** The same headline numbers the Group Leader's dashboard shows, without spoiling unrevealed deaths. */
+function GroupStats({ bundle, nightRevealed }: { bundle: GroupBundle; nightRevealed: boolean }) {
+  const { group: g, players, scores, settings } = bundle;
+  const living = players.filter((p) => shownAlive(g, p, nightRevealed)).length;
+  return (
+    <div className="stats">
+      <div className="stat"><b>{living}/{players.length}</b><span>Living</span></div>
+      <div className="stat stat--curse"><b>{g.curse_marks}</b><span>Curse marks</span></div>
+      <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
+    </div>
+  );
+}
+
+function OwnPassport({ group: g, me, token, nightRevealed }: { group: Group; me: Player; token: string; nightRevealed: boolean }) {
   const { faded, error } = usePassportMarks(g.id, token);
-  const alive = shownAlive(g, me);
+  const alive = shownAlive(g, me, nightRevealed);
   return (
     <div className="me">
       <ErrorLine error={error} />

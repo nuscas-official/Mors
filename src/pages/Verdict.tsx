@@ -65,10 +65,10 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
         {revealed && (
           <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
             {correct
-              ? 'The mask slips. A werewolf is unmasked, and the curse loosens by one mark.'
+              ? 'The mask slips. One of the Dead is unmasked, and the curse loosens by one mark.'
               : players.some((p) => p.died_cause === 'chorus' && p.died_round === g.round)
                 ? 'An innocent guest, and the last of the living. The curse deepens by one mark, and the whole group now walks as spirits: the chorus.'
-                : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the werewolf is still among you.'}
+                : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the Dead are still among you.'}
           </p>
         )}
       </>

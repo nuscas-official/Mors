@@ -25,7 +25,7 @@ check-in, four room/night cycles, and the finale handoff. Every player votes on 
    group gets a 5-letter join code.
 2. **Players join on their own phones**: *Join a group*, then the code and their name (or the `#/join/CODE` link).
    The Group Leader watches the roster fill in live. They can add anyone without a phone and remove mistakes, then start
-   the game. Werewolves are assigned at that point, and nobody new can join after it.
+   the game. The Dead are assigned at that point, and nobody new can join after it.
 3. **Votes happen on each player's phone.** The Group Leader screen shows who has sealed a ballot. A player without a phone,
    or with a dead one, votes on the Group Leader's phone with *Vote here*. A player who switches phones gets
    *Unlink phone* in Overrides and then rejoins with the same code and name.
@@ -51,8 +51,8 @@ phones. The home page no longer lists groups. It shows only the groups this devi
 - **Device secrets.** Creating a group returns a Group Leader key, which that phone keeps in `localStorage`. Every Group Leader
   function checks it, and the EXCO passcode is accepted in its place. Joining returns a player token that
   `cast_vote` checks. Neither kind of secret is readable by clients (`group_keys`, `player_tokens`).
-- **Werewolf roles, ballots, and the EXCO passcode sit in tables clients can't read.** No device ever receives
-  the list of werewolves. The one exception is `passport_marks`, which has to say whose passport shows the tell
+- **Roles (who is one of the Dead), ballots, and the EXCO passcode sit in tables clients can't read.** No device ever receives
+  the list of the Dead. The one exception is `passport_marks`, which has to say whose passport shows the tell
   (see below).
 - **Headshots are cropped from the group photo** in CSS around each face marker. There are no extra uploads, and
   fixing a marker updates every passport at once.
@@ -62,13 +62,13 @@ phones. The home page no longer lists groups. It shows only the groups this devi
 
 | Topic | Current behaviour |
 |---|---|
-| Werewolf count | 1 for groups under 6 players, otherwise 1 or 2 at random. |
-| Passport tell | The werewolf's passport photo is desaturated (`.face--faded`). Every group uses the same rule. |
+| Count of the Dead | 1 for groups under 6 players, otherwise 1 or 2 at random. |
+| Passport tell | The passport photo of each of the Dead is desaturated (`.face--faded`). Every group uses the same rule. |
 | Vote ties | No one is accused. The group carries on as if the guess were wrong. |
 | Self-votes | Allowed. |
 | Curse-mark scoring | Default is −5 points per mark on each room's raw score, using the marks carried *into* that room. EXCO can switch to a percentage. |
-| Wrong accusations | An accused player who is not a werewolf is still eliminated, becomes a spirit, and adds one curse mark. |
-| Chorus | When no living non-werewolf remains after a night or a wrong accusation, everyone becomes a spirit and later votes are skipped. |
+| Wrong accusations | An accused player who is not one of the Dead is still eliminated, becomes a spirit, and adds one curse mark. |
+| Chorus | When no living guest outside the Dead remains after a night or a wrong accusation, everyone becomes a spirit and later votes are skipped. |
 | Access control | Group Leader screens need the group's Group Leader key (the creating phone) or the EXCO passcode. Votes need the player's phone token or the Group Leader key. Group and roster tables are still readable with the anon key, so anyone with devtools could list join codes. Fine for a closed event; add Supabase Auth before a wider rollout. |
 | Joining | New names only join in the lobby. After start, a phone can only claim a roster name that has no phone linked. Names match case-insensitively. |
 | Lost Group Leader phone | Open the group from the admin dashboard. There's no way to move the Group Leader key to a new phone yet. |

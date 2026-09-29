@@ -6,6 +6,7 @@ import type { Group, Player } from '../lib/types';
 import { Face } from '../components/Face';
 import { Passport } from '../components/Passport';
 import { Cross, CrossSvg, PhotoStage, type StageMarker } from '../components/PhotoStage';
+import { VotePicker } from '../components/VotePicker';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
@@ -232,12 +233,12 @@ function PassportSection({ group, noPhoto, players }: { group: Group; noPhoto: G
         <button className="btn btn-sm" onClick={() => setName(LONG_NAME)}>Long name</button>
         <button className={`btn btn-sm${large ? ' btn-primary' : ''}`} onClick={() => setLarge(!large)}>Large</button>
       </div>
-      <p className="hint">Normal and faded side by side: the difference is the werewolf tell, so it should be subtle but findable.</p>
+      <p className="hint">Normal and faded side by side: the difference is the tell of the Dead, so it should be subtle but findable.</p>
       <div className={large ? 'gal-pp gal-pp--lg' : 'gal-pp'}>
         {pp('Villager', group, featured, false)}
-        {pp('Werewolf (faded)', group, featured, true)}
+        {pp('One of the Dead (faded)', group, featured, true)}
         {pp('Annulled (dead)', group, { ...p1, alive: false }, false)}
-        {pp('Annulled werewolf', group, { ...p1, alive: false }, true)}
+        {pp('Annulled, one of the Dead', group, { ...p1, alive: false }, true)}
         {pp('No photo yet', noPhoto, featured, false)}
       </div>
     </Section>
@@ -253,6 +254,7 @@ function StageSection({ group, players, onMove }: {
   const [earlier, setEarlier] = useState(1);
   const [tonight, setTonight] = useState(2);
   const [replay, setReplay] = useState(0);
+  const [suspect, setSuspect] = useState<string | null>(null);
   const markers = players.map(toMarker);
   const crossed = markers.slice(0, earlier);
   const animate = markers.slice(earlier, earlier + tonight);
@@ -282,6 +284,10 @@ function StageSection({ group, players, onMove }: {
       </div>
       <PhotoStage key={replay} group={group} crossed={crossed} animate={animate} />
 
+      <p className="gal-label mt">Spotlight ballot · earlier deaths are out of the running</p>
+      <VotePicker group={group} choice={suspect}
+        players={players.map((p, i) => ({ ...p, alive: i >= earlier }))} onChoose={setSuspect} />
+
       <p className="gal-label mt">Single cross</p>
       <div className="gal-row">
         <Specimen label="static">
@@ -301,7 +307,7 @@ function VerdictSection({ group, player }: { group: Group; player: Player }) {
   return (
     <Section title="Verdict">
       <div className="btn-row">
-        <button className={`btn btn-sm${correct ? ' btn-primary' : ''}`} onClick={() => { setCorrect(true); setReplay(replay + 1); }}>Werewolf caught</button>
+        <button className={`btn btn-sm${correct ? ' btn-primary' : ''}`} onClick={() => { setCorrect(true); setReplay(replay + 1); }}>Dead caught</button>
         <button className={`btn btn-sm${!correct ? ' btn-primary' : ''}`} onClick={() => { setCorrect(false); setReplay(replay + 1); }}>Innocent</button>
         <button className="btn btn-sm" onClick={() => setReplay(replay + 1)}>Replay</button>
       </div>
@@ -314,8 +320,8 @@ function VerdictSection({ group, player }: { group: Group; player: Player }) {
         <p className="name-lg">{player.name}</p>
         <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
           {correct
-            ? 'The mask slips. A werewolf is unmasked, and the curse loosens by one mark.'
-            : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the werewolf is still among you.'}
+            ? 'The mask slips. One of the Dead is unmasked, and the curse loosens by one mark.'
+            : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the Dead are still among you.'}
         </p>
       </div>
     </Section>

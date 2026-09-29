@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { excoPin, saveExcoPin } from '../lib/device';
 import { useAction, useAllGroups } from '../lib/hooks';
-import { groupTitle, stageLabel, totalPoints, wolvesFor } from '../lib/scoring';
-import type { GroupBundle, Settings, WolfTier } from '../lib/types';
+import { groupTitle, stageLabel, totalPoints, deadCountFor } from '../lib/scoring';
+import type { GroupBundle, Settings, DeadTier } from '../lib/types';
 import { Back, ErrorLine, HoldButton } from '../components/ui';
 
 /**
@@ -74,7 +74,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
           <section>
             {data.map((b) => <GroupRow key={b.group.id} bundle={b} pin={pin} reload={reload} />)}
           </section>
-          {data[0] && <WolfTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
+          {data[0] && <DeadTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
           <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
         </>
       )}
@@ -84,12 +84,12 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
 
 function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string; reload: () => Promise<void> }) {
   const { group: g, players, scores, settings } = b;
-  const [wolves, setWolves] = useState<string | null>(null);
+  const [theDead, setTheDead] = useState<string | null>(null);
   const { busy, error, run } = useAction();
 
   const reveal = async () => {
-    const names = await run(() => api.excoWerewolves(pin, g.id));
-    if (names) setWolves(names.join(', '));
+    const names = await run(() => api.excoTheDead(pin, g.id));
+    if (names) setTheDead(names.join(', '));
   };
 
   const act = async (msg: string, fn: () => Promise<void>) => {
@@ -111,22 +111,22 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
       </p>
       <div className="btn-row">
         <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as Group Leader</Link>
-        <HoldButton onHold={reveal} onRelease={() => setWolves(null)}>Hold to see werewolves</HoldButton>
+        <HoldButton onHold={reveal} onRelease={() => setTheDead(null)}>Hold to see the Dead</HoldButton>
         <button className="btn btn-ghost btn-sm" disabled={busy}
           onClick={() => act(`Reset ${groupTitle(g)} to room 1? All deaths, votes, marks and points are cleared. Roster, photo and roles stay.`, () => api.excoReset(pin, g.id))}>
           Reset progress
         </button>
-        <label className="wolf-select">
-          Werewolves
+        <label className="dead-select">
+          The Dead
           <select value={g.wolf_count ?? ''} disabled={busy}
-            onChange={(e) => act(`Set werewolves for ${groupTitle(g)} to ${e.target.value || 'auto'}? Applies at start, or on Reassign roles.`,
-              () => api.excoSetWolfCount(pin, g.id, e.target.value ? Number(e.target.value) : null))}>
-            <option value="">Auto ({wolvesFor(players.length, settings.wolf_tiers, null)})</option>
+            onChange={(e) => act(`Set the Dead for ${groupTitle(g)} to ${e.target.value || 'auto'}? Applies at start, or on Reassign roles.`,
+              () => api.excoSetDeadCount(pin, g.id, e.target.value ? Number(e.target.value) : null))}>
+            <option value="">Auto ({deadCountFor(players.length, settings.wolf_tiers, null)})</option>
             {[1, 2, 3, 4].map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
         <button className="btn btn-ghost btn-sm" disabled={busy}
-          onClick={() => act(`Reassign werewolves in ${groupTitle(g)}?`, () => api.excoReroll(pin, g.id))}>
+          onClick={() => act(`Reassign the Dead in ${groupTitle(g)}?`, () => api.excoReroll(pin, g.id))}>
           Reassign roles
         </button>
         <button className="btn btn-danger btn-sm" disabled={busy}
@@ -134,7 +134,7 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
           Delete
         </button>
       </div>
-      {wolves != null && <p className="reveal-out">Werewolves: {wolves || 'none'}</p>}
+      {theDead != null && <p className="reveal-out">The Dead: {theDead || 'none'}</p>}
       <ErrorLine error={error} />
     </div>
   );
@@ -183,12 +183,12 @@ function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Setti
   );
 }
 
-function WolfTiersForm({ pin, tiers, reload }: { pin: string; tiers: WolfTier[]; reload: () => Promise<void> }) {
-  const [rows, setRows] = useState<WolfTier[]>(tiers);
+function DeadTiersForm({ pin, tiers, reload }: { pin: string; tiers: DeadTier[]; reload: () => Promise<void> }) {
+  const [rows, setRows] = useState<DeadTier[]>(tiers);
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
 
-  const edit = (i: number, patch: Partial<WolfTier>) => {
+  const edit = (i: number, patch: Partial<DeadTier>) => {
     setSaved(false);
     setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   };
@@ -196,15 +196,15 @@ function WolfTiersForm({ pin, tiers, reload }: { pin: string; tiers: WolfTier[];
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setSaved(false);
-    const ok = await run(async () => { await api.excoSetWolfTiers(pin, rows); return true; });
+    const ok = await run(async () => { await api.excoSetDeadTiers(pin, rows); return true; });
     if (ok) { setSaved(true); await reload(); }
   };
 
   return (
     <section className="card">
-      <h3>Werewolves by group size</h3>
+      <h3>The Dead by group size</h3>
       <p className="hint">
-        The highest threshold a group’s roster reaches decides how many werewolves it gets. Use the per-group
+        The highest threshold a group’s roster reaches decides how many of the Dead it gets. Use the per-group
         selector to override. Roles are drawn when a group starts, or on Reassign roles.
       </p>
       <form className="form" onSubmit={save}>
@@ -215,7 +215,7 @@ function WolfTiersForm({ pin, tiers, reload }: { pin: string; tiers: WolfTier[];
               <input type="number" min={1} value={r.min_players} onChange={(e) => edit(i, { min_players: Number(e.target.value) })} />
             </label>
             <label>
-              Werewolves
+              The Dead
               <input type="number" min={1} max={8} value={r.wolves} onChange={(e) => edit(i, { wolves: Number(e.target.value) })} />
             </label>
             <button type="button" className="btn btn-ghost btn-sm" disabled={rows.length < 2}
@@ -229,7 +229,7 @@ function WolfTiersForm({ pin, tiers, reload }: { pin: string; tiers: WolfTier[];
           Add threshold
         </button>
         <ErrorLine error={error} />
-        <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save werewolf rules'}</button>
+        <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save rules for the Dead'}</button>
       </form>
     </section>
   );

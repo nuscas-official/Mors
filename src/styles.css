@@ -124,17 +124,30 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 .stage.placing { cursor: crosshair; }
 .mk, .xo { position: absolute; width: calc(var(--ms) * 100%); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; }
 .mk { border: 2px solid var(--bone); }
-.mk.sel { border-color: var(--crimson-hi); border-width: 3px; }
+.mk.sel { border-color: var(--crimson-hi); border-width: 3px; z-index: 1; }
 .mk span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 11px; font-weight: 700; white-space: nowrap; background: rgba(0, 0, 0, .75); padding: 1px 5px; border-radius: 3px; }
-.xo { background: rgba(10, 0, 0, .45); }
-.xo svg { position: absolute; inset: -12%; width: 124%; height: 124%; overflow: visible; }
-.xo line { stroke: var(--crimson-hi); stroke-width: 11; stroke-linecap: square; }
-.xo--anim { animation: fade .3s both; animation-delay: var(--d); }
-.xo--anim line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw .45s ease-out forwards; animation-delay: calc(var(--d) + .15s); }
-.xo--anim line + line { animation-delay: calc(var(--d) + .55s); }
+/* The art is twice the marker's width, with its X crossing (46.1%, 36.3% of the art) on the face. */
+.xo-art { position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 785 / 1080; transform: translate(-46.1%, -36.3%); overflow: visible; }
+.xo-art line { stroke: #fff; stroke-width: 170; }
+/* The cross is drawn while it drops onto the face (shrinking towards its crossing,
+   with a small squash on impact); the mist fades in behind it as it lands. */
+.xo--anim .xo-cross { transform-box: view-box; transform-origin: 362px 392px; animation: land .33s both; animation-delay: calc(var(--d) + .1s); }
+.xo--anim .xo-mist { animation: fade .45s ease-out both; animation-delay: calc(var(--d) + .38s); }
+.xo--anim line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw .1s ease-in forwards; animation-delay: calc(var(--d) + .15s); }
+.xo--anim mask + mask line { animation-delay: calc(var(--d) + .27s); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes land {
+  from { transform: scale(1.8); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  85% { transform: scale(.93); animation-timing-function: ease-out; }
+  to { transform: scale(1); }
+}
 .later { animation: fade .6s both; animation-delay: var(--d); }
+
+.lightbox { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; background: rgba(5, 2, 2, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .4s both; }
+.lightbox-inner { width: 100%; max-width: 900px; margin: auto; text-align: center; }
+.lightbox-inner h1 { font-size: 2rem; margin: 0 0 4px; }
+.lightbox .stage { box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0, 0, 0, .8); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .chips button { min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
@@ -152,7 +165,28 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 .ballot button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: inherit; cursor: pointer; }
 .ballot button.sel { border-color: var(--crimson-hi); background: var(--crimson-lo); }
 .ballot-face { width: 76px; border-radius: 4px; }
-.verdict-face { position: relative; width: 160px; margin: 12px auto; }
+/* spotlight ballot: the photo goes dark and a beam falls on the chosen guest.
+   --sx/--sy are registered so the light glides from one guest to the next. */
+@property --sx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --sy { syntax: '<percentage>'; inherits: true; initial-value: 40%; }
+.vpick { margin: 12px 0 16px; }
+.vstage { cursor: pointer; container-type: inline-size; margin: 0; box-shadow: inset 0 0 0 1px var(--line);
+  transition: --sx .5s cubic-bezier(.3, .7, .3, 1), --sy .5s cubic-bezier(.3, .7, .3, 1); }
+.vstage > img:first-child { filter: brightness(.22) saturate(.4); }
+.vstage-lit { position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+  --lit-mask: radial-gradient(calc(var(--ms) * 110cqw) calc(var(--ms) * 240cqw) at var(--sx) calc(var(--sy) + var(--ms) * 120cqw), #000 60%, transparent 100%);
+  -webkit-mask-image: var(--lit-mask); mask-image: var(--lit-mask); filter: saturate(.85) brightness(1.05); }
+.vbeam { position: absolute; top: 0; left: var(--sx); height: calc(var(--sy) + var(--ms) * 60cqw); width: calc(var(--ms) * 280cqw);
+  transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .35s; filter: blur(5px); mix-blend-mode: screen; }
+.vbeam::before { content: ''; position: absolute; inset: 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(210, 220, 255, .04), rgba(210, 220, 255, .22) 70%, rgba(210, 220, 255, .05)); }
+.vstage.lit .vstage-lit, .vstage.lit .vbeam { opacity: 1; }
+.vpick-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.vpick-arrow { width: 48px; height: 48px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); font: 1.6rem/1 var(--serif); cursor: pointer; }
+.vpick-arrow:active { background: var(--crimson-lo); }
+.vpick-name { flex: 1; margin: 0; padding-bottom: 6px; font-family: var(--serif); font-size: 1.7rem; line-height: 1.2;
+  background: linear-gradient(to right, transparent, var(--crimson) 30%, var(--crimson) 70%, transparent) bottom / 100% 1px no-repeat; }
+.verdict-face { position: relative; width: 160px; margin: 12px auto; border-radius: 6px; overflow: hidden; }
 .verdict-photo { width: 160px; border-radius: 6px; }
 .verdict-face .xo { --ms: .85; left: 50%; top: 45%; }
 .ogl { margin-top: 32px; text-align: left; border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -165,7 +199,7 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 .pp-head { display: flex; justify-content: space-between; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid #8a6e62; padding-bottom: 6px; margin-bottom: 10px; color: #6b2a24; }
 .pp-body { display: flex; gap: 12px; }
 .pp-photo { width: 96px; border: 1px solid #8a6e62; background: #bbb; }
-/* The fixed werewolf tell (TELL in Passport.tsx). Subtle on purpose. */
+/* The fixed tell of the Dead (TELL in Passport.tsx). Subtle on purpose. */
 .face--faded img { filter: saturate(.35) contrast(.96); }
 .pp dl { margin: 0; font-size: .78rem; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-content: start; }
 .pp dt { text-transform: uppercase; letter-spacing: .06em; color: #7c6358; font-size: .62rem; padding-top: 3px; }
@@ -195,7 +229,7 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 }
 .vote-progress { text-align: left; margin: 16px 0; }
 
-.wolf-select { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.dead-select { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
 
 /* design gallery (admin) */
 .gal-controls label { display: block; margin: 0 0 12px; font-weight: 600; font-size: .92rem; }

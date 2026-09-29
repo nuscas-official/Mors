@@ -1,7 +1,9 @@
-import type { CSSProperties, PointerEvent } from 'react';
+import { useId, type CSSProperties, type PointerEvent } from 'react';
+import mistUrl from '../assets/elim-mist.webp';
+import stroke1Url from '../assets/elim-cross-1.webp';
+import stroke2Url from '../assets/elim-cross-2.webp';
 import { photoUrl } from '../lib/supabase';
 import type { Group } from '../lib/types';
-import { initials } from './Face';
 
 export interface StageMarker {
   id: string;
@@ -45,7 +47,7 @@ export function PhotoStage({ group, markerSize, markers = [], selectedId, onPlac
       {animate.map((m, i) => <Cross key={m.id} m={m} delay={0.6 + i * 1.3} />)}
       {markers.map((m) => (
         <div key={m.id} className={`mk${m.id === selectedId ? ' sel' : ''}`} style={pos(m)}>
-          <span>{initials(m.name)}</span>
+          <span>{m.name}</span>
         </div>
       ))}
     </div>
@@ -68,11 +70,29 @@ export function Cross({ m, delay }: { m: { x: number; y: number }; delay?: numbe
   );
 }
 
+/**
+ * The black mist with a painted red X, drawn in three layers so it can be
+ * animated: each stroke is wiped on by a mask line running along it while the
+ * cross drops onto the face, and the mist fades in behind it as it lands. Coordinates are the source art's pixels (785 × 1080);
+ * the art is placed so the crossing, not the image centre, sits on the face.
+ */
 export function CrossSvg() {
+  const id = `xo${useId().replace(/\W/g, '')}`;
   return (
-    <svg viewBox="0 0 100 100" aria-hidden>
-      <line x1="12" y1="12" x2="88" y2="88" pathLength={100} />
-      <line x1="88" y1="12" x2="12" y2="88" pathLength={100} />
+    <svg className="xo-art" viewBox="0 0 785 1080" aria-hidden>
+      <defs>
+        <mask id={`${id}a`} maskUnits="userSpaceOnUse">
+          <line x1="286" y1="213" x2="539" y2="587" pathLength={100} />
+        </mask>
+        <mask id={`${id}b`} maskUnits="userSpaceOnUse">
+          <line x1="612" y1="167" x2="218" y2="593" pathLength={100} />
+        </mask>
+      </defs>
+      <image className="xo-mist" href={mistUrl} width="785" height="1080" />
+      <g className="xo-cross">
+        <image href={stroke1Url} width="785" height="1080" mask={`url(#${id}a)`} />
+        <image href={stroke2Url} width="785" height="1080" mask={`url(#${id}b)`} />
+      </g>
     </svg>
   );
 }
