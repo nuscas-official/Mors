@@ -1,26 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { excoPin, saveExcoPin } from '../lib/device';
 import { useAction, useAllGroups } from '../lib/hooks';
 import { groupTitle, stageLabel, totalPoints } from '../lib/scoring';
 import type { GroupBundle, Settings } from '../lib/types';
 import { Back, ErrorLine, HoldButton } from '../components/ui';
 
-const PIN_KEY = 'mors.exco-pin';
-
-function readPin() {
-  try {
-    return sessionStorage.getItem(PIN_KEY);
-  } catch {
-    return null;
-  }
-}
-
+/**
+ * Admin dashboard: every group in the event, behind the EXCO passcode. While
+ * unlocked, this device can also open any group's OGL screens.
+ */
 export function Exco() {
-  const [pin, setPin] = useState<string | null>(readPin);
+  const [pin, setPin] = useState<string | null>(excoPin);
   if (!pin) return <PinGate onPin={setPin} />;
   const lock = () => {
-    try { sessionStorage.removeItem(PIN_KEY); } catch { /* private mode */ }
+    saveExcoPin(null);
     setPin(null);
   };
   return <ExcoBoard pin={pin} onLock={lock} />;
@@ -33,14 +28,14 @@ function PinGate({ onPin }: { onPin: (p: string) => void }) {
     const p = String(new FormData(e.currentTarget).get('pin'));
     const ok = await run(() => api.excoVerify(p));
     if (ok) {
-      try { sessionStorage.setItem(PIN_KEY, p); } catch { /* private mode */ }
+      saveExcoPin(p);
       onPin(p);
     } else if (ok === false) setError('Wrong passcode.');
   };
   return (
     <>
-      <Back to="/">Groups</Back>
-      <h1>EXCO view</h1>
+      <Back to="/">Home</Back>
+      <h1>Admin</h1>
       <form className="form" onSubmit={submit}>
         <label>Passcode<input name="pin" type="password" inputMode="numeric" autoComplete="off" required /></label>
         <ErrorLine error={error} />
@@ -62,10 +57,10 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
   return (
     <>
       <div className="row-between">
-        <Back to="/">Groups</Back>
+        <Back to="/">Home</Back>
         <button className="btn btn-ghost btn-sm" onClick={onLock}>Lock</button>
       </div>
-      <h1>EXCO view</h1>
+      <h1>Admin</h1>
       <ErrorLine error={error} />
       {data && (
         <>
@@ -106,10 +101,12 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
         <span className="chip">{stageLabel(g, players)}</span>
       </div>
       <p className="muted">
+        Code <b>{g.code}</b> · {players.filter((p) => p.linked).length}/{players.length} on phones ·{' '}
         {players.filter((p) => p.alive).length}/{players.length} living · {g.curse_marks} marks ·{' '}
         {totalPoints(scores, settings)} pts{g.chorus ? ' · chorus' : ''}
       </p>
       <div className="btn-row">
+        <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as OGL</Link>
         <HoldButton onHold={reveal} onRelease={() => setWolves(null)}>Hold to see werewolves</HoldButton>
         <button className="btn btn-ghost btn-sm" disabled={busy}
           onClick={() => act(`Reset ${groupTitle(g)} to room 1? All deaths, votes, marks and points are cleared. Roster, photo and roles stay.`, () => api.excoReset(pin, g.id))}>

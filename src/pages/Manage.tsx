@@ -67,6 +67,11 @@ export function Manage({ bundle, reload }: GroupPageProps) {
           {players.map((p) => (
             <PlayerRow key={`${p.id}-${p.name}-${p.alive}`} player={p} busy={busy}
               onRename={(name) => act(() => api.renamePlayer(g.id, p.id, name))}
+              onUnlink={() => {
+                if (confirm(`Unlink ${p.name}’s phone? They can then rejoin with code ${g.code} on another phone, or vote on yours.`)) {
+                  act(() => api.unlinkPlayer(g.id, p.id));
+                }
+              }}
               onToggle={() => {
                 const to = p.alive ? 'a spirit' : 'living';
                 if (confirm(`Mark ${p.name} as ${to}?`)) act(() => api.setPlayerAlive(g.id, p.id, !p.alive));
@@ -121,13 +126,14 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   );
 }
 
-function PlayerRow({ player: p, busy, onRename, onToggle }: {
-  player: Player; busy: boolean; onRename: (n: string) => void; onToggle: () => void;
+function PlayerRow({ player: p, busy, onRename, onUnlink, onToggle }: {
+  player: Player; busy: boolean; onRename: (n: string) => void; onUnlink: () => void; onToggle: () => void;
 }) {
   const [name, setName] = useState(p.name);
   return (
     <li className="player-row">
       <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== p.name && onRename(name)} />
+      {p.linked && <button className="btn btn-sm btn-ghost" onClick={onUnlink} disabled={busy}>Unlink phone</button>}
       <button className={`btn btn-sm ${p.alive ? 'btn-ghost' : 'btn-danger'}`} onClick={onToggle} disabled={busy}>
         {p.alive ? 'Living' : 'Spirit'}
       </button>

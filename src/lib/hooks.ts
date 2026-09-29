@@ -50,8 +50,12 @@ export function useGroupBundle(id: string) {
   });
 }
 
-export function useAllGroups() {
-  return useLive<GroupBundle[]>(fetchAllBundles, 'all-groups', (ch, onChange) => {
+/** Every group, or just the given ones (e.g. the groups this device runs). */
+export function useAllGroups(ids?: string[]) {
+  const idKey = ids?.join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const load = useCallback(() => fetchAllBundles(ids), [idKey]);
+  return useLive<GroupBundle[]>(load, `groups-${idKey ?? 'all'}`, (ch, onChange) => {
     for (const table of ['groups', 'players', 'room_scores'] as const) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
     }

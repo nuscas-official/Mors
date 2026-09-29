@@ -1,34 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
+import type { Player } from '../lib/types';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
- * Pass-the-device ballot. Each living player gets a cover screen with their
- * name, taps through to a private ballot, seals it, and hands the device on.
- * The device never shows anyone else's choice.
+ * OGL's view of a vote. Players vote on their own phones, and this screen
+ * shows who has sealed a ballot, updating live. For a player without a phone
+ * (or with a dead one), the OGL hands this device over for a private ballot.
  */
 export function Vote({ bundle, reload }: GroupPageProps) {
   const { group: g, players } = bundle;
   const nav = useNavigate();
-  const { busy, error, run, setError } = useAction();
-  const [voted, setVoted] = useState<Set<string> | null>(null);
-  const [phase, setPhase] = useState<'cover' | 'ballot'>('cover');
-  const [choice, setChoice] = useState<string | null>(null);
-
-  const living = players.filter((p) => p.alive);
-
-  const loadProgress = useCallback(async () => {
-    const ids = await run(() => api.voteProgress(g.id));
-    if (ids) setVoted(new Set(ids));
-  }, [g.id, run]);
-
-  useEffect(() => {
-    loadProgress();
-  }, [loadProgress]);
+  const { busy, error, run } = useAction();
+  const [voter, setVoter] = useState<Player | null>(null);
 
   if (g.stage !== 'vote') {
     return (
@@ -38,23 +26,26 @@ export function Vote({ bundle, reload }: GroupPageProps) {
       </>
     );
   }
-  if (!voted) return <p className="muted">Loading…</p>;
 
-  const voter = living.find((p) => !voted.has(p.id));
+  const living = players.filter((p) => p.alive);
+  const sealed = living.filter((p) => p.voted_round === g.round);
+  const waiting = living.filter((p) => p.voted_round !== g.round);
 
-  const seal = async () => {
-    if (!voter || !choice) return;
-    const ok = await run(async () => {
-      await api.castVote(g.id, voter.id, choice);
-      return true;
-    });
-    if (!ok) return;
-    setChoice(null);
-    setPhase('cover');
-    await loadProgress();
-  };
+  if (voter) {
+    return (
+      <HandedBallot
+        bundle={bundle}
+        voter={voter}
+        onDone={async () => {
+          setVoter(null);
+          await reload();
+        }}
+      />
+    );
+  }
 
   const close = async () => {
+    if (waiting.length && !confirm(`${waiting.length} player${waiting.length === 1 ? ' hasn’t' : 's haven’t'} voted yet. Count the votes anyway?`)) return;
     const res = await run(() => api.closeVote(g.id));
     if (!res) return;
     await reload();
@@ -73,31 +64,62 @@ export function Vote({ bundle, reload }: GroupPageProps) {
     }
   };
 
-  const footer = (
-    <div className="ogl">
-      <span className="muted">OGL · {voted.size}/{living.length} votes sealed</span>
-      <div className="btn-row">
-        <Link className="btn btn-ghost btn-sm" to={`/g/${g.id}`}>Dashboard</Link>
-        <button className="btn btn-ghost btn-sm" onClick={skip} disabled={busy}>Skip vote</button>
+  return (
+    <div className="show">
+      <p className="chip">Vote {g.round}</p>
+      <h1>{waiting.length ? 'Vote on your phones' : 'All votes are sealed'}</h1>
+      <p className="big-line">{sealed.length} of {living.length} votes sealed</p>
+
+      <ul className="list roster vote-progress">
+        {living.map((p) => {
+          const done = p.voted_round === g.round;
+          return (
+            <li key={p.id}>
+              <Face group={g} player={p} className="thumb" />
+              <span className="who">
+                {p.name}
+                <small>{done ? 'Sealed' : p.linked ? 'Voting on their phone…' : 'No phone'}</small>
+              </span>
+              {!done && (
+                <button className={`btn btn-sm${p.linked ? ' btn-ghost' : ''}`} onClick={() => setVoter(p)}>
+                  Vote here
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <ErrorLine error={error} />
+      <button className="btn btn-primary btn-block" onClick={close} disabled={busy}>
+        {busy ? 'Counting…' : 'Count the votes'}
+      </button>
+
+      <div className="ogl">
+        <div className="btn-row">
+          <Link className="btn btn-ghost btn-sm" to={`/g/${g.id}`}>Dashboard</Link>
+          <button className="btn btn-ghost btn-sm" onClick={skip} disabled={busy}>Skip vote</button>
+        </div>
       </div>
     </div>
   );
+}
 
-  if (!voter) {
-    return (
-      <div className="show">
-        <div className="pass">
-          <p className="chip">Vote {g.round}</p>
-          <p className="big-line">All votes are sealed. Hand the device back to your OGL.</p>
-          <ErrorLine error={error} />
-          <button className="btn btn-primary btn-block" onClick={close} disabled={busy}>
-            {busy ? 'Counting…' : 'Count the votes'}
-          </button>
-        </div>
-        {footer}
-      </div>
-    );
-  }
+/** Pass-the-device ballot for one player: a cover screen, then the private choice. */
+function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundle']; voter: Player; onDone: () => void }) {
+  const { group: g, players } = bundle;
+  const { busy, error, run, setError } = useAction();
+  const [phase, setPhase] = useState<'cover' | 'ballot'>('cover');
+  const [choice, setChoice] = useState<string | null>(null);
+
+  const seal = async () => {
+    if (!choice) return;
+    const ok = await run(async () => {
+      await api.castVote(g.id, voter.id, choice);
+      return true;
+    });
+    if (ok) onDone();
+  };
 
   if (phase === 'cover') {
     return (
@@ -109,13 +131,13 @@ export function Vote({ bundle, reload }: GroupPageProps) {
           <button className="btn btn-primary btn-block" onClick={() => { setError(null); setPhase('ballot'); }}>
             I am {voter.name}
           </button>
+          <button className="btn btn-ghost btn-block" onClick={onDone}>Cancel</button>
         </div>
-        {footer}
       </div>
     );
   }
 
-  const candidates = living.filter((p) => p.id !== voter.id);
+  const candidates = players.filter((p) => p.alive && p.id !== voter.id);
   return (
     <div className="show">
       <p className="chip">Vote {g.round} · private</p>
@@ -130,7 +152,7 @@ export function Vote({ bundle, reload }: GroupPageProps) {
       </div>
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
-        Seal my vote
+        Seal my vote and hand back
       </button>
       <button className="btn btn-ghost btn-block mt" onClick={() => { setChoice(null); setPhase('cover'); }}>
         Not {voter.name}? Go back

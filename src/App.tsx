@@ -1,11 +1,14 @@
 import type { ComponentType } from 'react';
-import { HashRouter, Route, Routes, useParams } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { configured } from './lib/supabase';
+import { keyFor } from './lib/device';
 import { useGroupBundle } from './lib/hooks';
 import type { GroupBundle } from './lib/types';
-import { Loading } from './components/ui';
+import { Back, Loading } from './components/ui';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
+import { Join } from './pages/Join';
+import { Play, PlayPassportDetail, PlayPassports } from './pages/Play';
 import { Dashboard } from './pages/Dashboard';
 import { PhotoUpload } from './pages/PhotoUpload';
 import { Calibrate } from './pages/Calibrate';
@@ -25,10 +28,30 @@ export interface GroupPageProps {
 function withGroup(Page: ComponentType<GroupPageProps>) {
   return function GroupRoute() {
     const { id } = useParams();
-    const { data, error, reload } = useGroupBundle(id!);
-    if (!data || data.group.id !== id) return <Loading error={error} />;
-    return <Page bundle={data} reload={reload} />;
+    if (!keyFor(id!)) return <NotOgl />;
+    return <GroupLoader id={id!} Page={Page} />;
   };
+}
+
+function GroupLoader({ id, Page }: { id: string; Page: ComponentType<GroupPageProps> }) {
+  const { data, error, reload } = useGroupBundle(id);
+  if (!data || data.group.id !== id) return <Loading error={error} />;
+  return <Page bundle={data} reload={reload} />;
+}
+
+/** OGL screens only open on the device that created the group, or for EXCO. */
+function NotOgl() {
+  return (
+    <>
+      <Back to="/">Home</Back>
+      <h1>OGL only</h1>
+      <p>This device isn’t the OGL console for this group.</p>
+      <p className="muted">
+        If you’re the OGL and switched phones, open the group from the <Link to="/admin">admin dashboard</Link> with
+        the EXCO passcode.
+      </p>
+    </>
+  );
 }
 
 const routes: [string, ComponentType<GroupPageProps>][] = [
@@ -38,8 +61,8 @@ const routes: [string, ComponentType<GroupPageProps>][] = [
   ['night', Night],
   ['vote', Vote],
   ['verdict', Verdict],
-  ['passports', Passports],
-  ['passports/:pid', PassportDetail],
+  ['passports', ({ bundle }) => <Passports bundle={bundle} base={`/g/${bundle.group.id}`} />],
+  ['passports/:pid', ({ bundle }) => <PassportDetail bundle={bundle} base={`/g/${bundle.group.id}`} />],
   ['manage', Manage],
   ['finale', Finale],
 ];
@@ -53,7 +76,13 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/new" element={<NewGroup />} />
-          <Route path="/exco" element={<Exco />} />
+          <Route path="/join" element={<Join />} />
+          <Route path="/join/:code" element={<Join />} />
+          <Route path="/play" element={<Play />} />
+          <Route path="/play/passports" element={<PlayPassports />} />
+          <Route path="/play/passports/:pid" element={<PlayPassportDetail />} />
+          <Route path="/admin" element={<Exco />} />
+          <Route path="/exco" element={<Navigate to="/admin" replace />} />
           {groupRoutes.map(([path, Page]) => (
             <Route key={path} path={`/g/:id/${path}`} element={<Page />} />
           ))}

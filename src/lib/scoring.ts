@@ -22,6 +22,7 @@ export function groupTitle(g: Group): string {
 }
 
 export function stageLabel(g: Group, players?: Player[]): string {
+  if (g.stage === 'lobby') return 'Lobby';
   if (!g.photo_path || players?.some((p) => p.marker_x == null)) return 'Setup';
   switch (g.stage) {
     case 'room': return `Room ${g.round}`;

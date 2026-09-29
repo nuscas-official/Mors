@@ -14,7 +14,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
 
   return (
     <>
-      <Back to="/">Groups</Back>
+      <Back to="/">Home</Back>
       <div className="row-between">
         <h1>{groupTitle(g)}</h1>
         <span className="chip chip--red">{stageLabel(g, players)}</span>
@@ -28,7 +28,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
 
       <NextStep bundle={bundle} reload={reload} />
 
-      <section>
+      {g.stage !== 'lobby' && <section>
         <h2>Roster</h2>
         <ul className="list roster">
           {players.map((p) => (
@@ -41,7 +41,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
       <section className="btn-row">
         <Link className="btn" to="passports">Passports</Link>
@@ -53,7 +53,8 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
 }
 
 function statusLine(p: Player) {
-  if (p.alive) return 'Living';
+  const device = p.linked ? 'on their phone' : 'votes on your device';
+  if (p.alive) return `Living · ${device}`;
   return `Spirit · since night ${p.died_round}`;
 }
 
@@ -62,6 +63,7 @@ function NextStep({ bundle, reload }: GroupPageProps) {
   const nav = useNavigate();
   const { busy, error, run } = useAction();
 
+  if (g.stage === 'lobby') return <Lobby bundle={bundle} reload={reload} />;
   if (!g.photo_path) {
     return (
       <div className="card card--action">
@@ -165,5 +167,75 @@ function RoomPoints({ bundle, reload }: { bundle: GroupBundle; reload: () => Pro
       )}
       <ErrorLine error={error} />
     </form>
+  );
+}
+
+/** Players join on their own phones with the code; the OGL starts the game once everyone is in. */
+function Lobby({ bundle, reload }: GroupPageProps) {
+  const { group: g, players } = bundle;
+  const { busy, error, run, setError } = useAction();
+  const [name, setName] = useState('');
+  const joinUrl = `${location.origin}${location.pathname}#/join/${g.code}`;
+  const n = players.length;
+
+  const act = async (fn: () => Promise<unknown>) => {
+    await run(fn);
+    await reload();
+  };
+
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    await act(() => api.addPlayer(g.id, name));
+    setName('');
+  };
+
+  const start = async () => {
+    if (n < 4 || n > 16) return setError(`You need 4–16 players to start (have ${n}).`);
+    const unlinked = players.filter((p) => !p.linked).length;
+    const note = unlinked ? ` ${unlinked} without a phone will vote on this device.` : '';
+    if (!confirm(`Start with these ${n} players? Nobody can join after this.${note}`)) return;
+    await act(() => api.startGame(g.id));
+  };
+
+  return (
+    <div className="card card--action">
+      <h3>Check-in</h3>
+      <p className="muted">Everyone opens Mors on their phone, taps <b>Join a group</b> and enters:</p>
+      <p className="join-code">{g.code}</p>
+      <p className="hint">Or share the link: <a href={joinUrl}>{joinUrl}</a></p>
+
+      <h3 className="mt">{n} player{n === 1 ? '' : 's'} in</h3>
+      {n === 0 && <p className="muted">Waiting for the first guest…</p>}
+      <ul className="list">
+        {players.map((p) => (
+          <li key={p.id} className="player-row">
+            <span className="who">
+              {p.name}
+              <small>{p.linked ? 'on their phone' : 'no phone · votes on your device'}</small>
+            </span>
+            <button className="btn btn-ghost btn-sm" disabled={busy}
+              onClick={() => confirm(`Remove ${p.name}?`) && act(() => api.removePlayer(g.id, p.id))}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form className="inline mt" onSubmit={add}>
+        <label>
+          Add someone without a phone
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" />
+        </label>
+        <button className="btn" disabled={busy || !name.trim()}>Add</button>
+      </form>
+      <hr />
+      <p className="hint">
+        Mors will secretly make one or two players werewolves when you start. Nobody sees who, including you.
+      </p>
+      <ErrorLine error={error} />
+      <button className="btn btn-primary btn-block" onClick={start} disabled={busy}>
+        Start with {n} player{n === 1 ? '' : 's'}
+      </button>
+    </div>
   );
 }

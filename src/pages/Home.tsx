@@ -1,49 +1,71 @@
 import { Link } from 'react-router-dom';
+import { oglKeys, seat } from '../lib/device';
 import { useAllGroups } from '../lib/hooks';
 import { groupTitle, stageLabel, totalPoints } from '../lib/scoring';
 import { ErrorLine } from '../components/ui';
 
 export function Home() {
-  const { data, error } = useAllGroups();
+  const mine = Object.keys(oglKeys());
+  const joined = seat();
 
   return (
     <>
       <header className="top">
         <div>
           <h1 className="brand">Mors</h1>
-          <p className="sub">NUSCAS Halloween 2026 · OGL console</p>
+          <p className="sub">NUSCAS Halloween 2026</p>
         </div>
-        <Link className="btn btn-primary" to="/new">Check in group</Link>
       </header>
 
+      <section className="card card--action">
+        <h3>Guests</h3>
+        <p className="muted">Your OGL will give you a group code.</p>
+        {joined && <Link className="btn btn-primary btn-block" to="/play">Back to my group</Link>}
+        <Link className={`btn btn-block${joined ? ' mt' : ' btn-primary'}`} to="/join">
+          {joined ? 'Join a different group' : 'Join a group'}
+        </Link>
+      </section>
+
       <section>
-        <h2>Groups</h2>
-        <ErrorLine error={error} />
-        {!data && !error && <p className="muted">Loading…</p>}
-        {data?.length === 0 && <p className="empty">No groups yet. Check a group in at the Hotel Lobby to begin.</p>}
-        {data && data.length > 0 && (
-          <ul className="list">
-            {data.map(({ group, players, scores, settings }) => (
-              <li key={group.id}>
-                <Link className="card-link" to={`/g/${group.id}`}>
-                  <span>
-                    <strong>{groupTitle(group)}</strong>
-                    <small>
-                      {stageLabel(group, players)} · {players.filter((p) => p.alive).length}/{players.length} living ·{' '}
-                      {group.curse_marks} marks · {totalPoints(scores, settings)} pts
-                    </small>
-                  </span>
-                  <span className="chev">›</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="row-between">
+          <h2>OGL</h2>
+          <Link className="btn btn-sm" to="/new">Create a group</Link>
+        </div>
+        {mine.length > 0 && <MyGroups ids={mine} />}
       </section>
 
       <footer className="foot">
-        <Link to="/exco">EXCO view</Link>
+        <Link to="/admin">Admin</Link>
       </footer>
+    </>
+  );
+}
+
+/** Groups this device created. */
+function MyGroups({ ids }: { ids: string[] }) {
+  const { data, error } = useAllGroups(ids);
+  return (
+    <>
+      <ErrorLine error={error} />
+      {!data && !error && <p className="muted">Loading…</p>}
+      {data && (
+        <ul className="list">
+          {data.map(({ group, players, scores, settings }) => (
+            <li key={group.id}>
+              <Link className="card-link" to={`/g/${group.id}`}>
+                <span>
+                  <strong>{groupTitle(group)}</strong>
+                  <small>
+                    {stageLabel(group, players)} · code {group.code} · {players.filter((p) => p.alive).length}/
+                    {players.length} living · {totalPoints(scores, settings)} pts
+                  </small>
+                </span>
+                <span className="chev">›</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

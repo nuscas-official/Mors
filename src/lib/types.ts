@@ -1,4 +1,4 @@
-export type Stage = 'room' | 'night' | 'vote' | 'verdict' | 'finale';
+export type Stage = 'lobby' | 'room' | 'night' | 'vote' | 'verdict' | 'finale';
 export type DeathCause = 'night' | 'vote' | 'chorus' | 'override';
 export type Outcome = 'correct' | 'incorrect' | 'tie' | 'skipped';
 
@@ -6,6 +6,7 @@ export interface Group {
   id: string;
   number: number;
   name: string;
+  code: string;
   photo_path: string | null;
   photo_aspect: number | null;
   marker_size: number;
@@ -27,6 +28,8 @@ export interface Player {
   died_cause: DeathCause | null;
   marker_x: number | null;
   marker_y: number | null;
+  linked: boolean;
+  voted_round: number | null;
 }
 
 export interface RoomScore {
