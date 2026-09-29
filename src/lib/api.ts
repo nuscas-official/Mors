@@ -61,10 +61,10 @@ export async function uploadPhoto(groupId: string, blob: Blob): Promise<string> 
   return path;
 }
 
-/** This device's OGL key for a group. OGL-only calls fail without one. */
+/** This device's Group Leader key for a group. Group Leader-only calls fail without one. */
 function k(g: string): string {
   const key = keyFor(g);
-  if (!key) throw new Error('This device isn’t the OGL for this group.');
+  if (!key) throw new Error('This device isn’t the Group Leader for this group.');
   return key;
 }
 
@@ -87,7 +87,7 @@ export const api = {
   resolveNight: (g: string) =>
     rpc<{ victims: string[]; chorus: boolean }>('resolve_night', { p_group: g, p_key: k(g) }),
   beginVote: (g: string) => rpc<Stage>('begin_vote', { p_group: g, p_key: k(g) }),
-  /** `token` is the player's phone token; omit it to vote on the OGL's device. */
+  /** `token` is the player's phone token; omit it to vote on the Group Leader's device. */
   castVote: (g: string, voter: string, suspect: string, token?: string) =>
     rpc<void>('cast_vote', { p_group: g, p_voter: voter, p_suspect: suspect, p_token: token ?? k(g) }),
   closeVote: (g: string) =>
@@ -96,7 +96,7 @@ export const api = {
   voteTally: (g: string, round: number) =>
     rpc<{ suspect_id: string; votes: number }[]>('vote_tally', { p_group: g, p_key: k(g), p_round: round }),
   advanceRound: (g: string) => rpc<Stage>('advance_round', { p_group: g, p_key: k(g) }),
-  /** `token` is a player's phone token; omit it to read as the OGL. */
+  /** `token` is a player's phone token; omit it to read as the Group Leader. */
   passportMarks: (g: string, token?: string) =>
     rpc<{ player_id: string; faded: boolean }[]>('passport_marks', { p_group: g, p_key: token ?? k(g) }),
   finaleSummary: (g: string) =>

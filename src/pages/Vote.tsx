@@ -8,9 +8,9 @@ import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
- * OGL's view of a vote. Players vote on their own phones, and this screen
+ * Group Leader's view of a vote. Players vote on their own phones, and this screen
  * shows who has sealed a ballot, updating live. For a player without a phone
- * (or with a dead one), the OGL hands this device over for a private ballot.
+ * (or with a dead one), the Group Leader hands this device over for a private ballot.
  */
 export function Vote({ bundle, reload }: GroupPageProps) {
   const { group: g, players } = bundle;

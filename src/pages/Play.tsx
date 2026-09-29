@@ -12,7 +12,7 @@ import { PassportDetail, Passports } from './Passports';
 /**
  * A player's own phone. It follows the group's stage live, and during a vote
  * it shows this player's private ballot. It never shows roles or results
- * ahead of the OGL's reveal.
+ * ahead of the Group Leader's reveal.
  */
 export function Play() {
   const s = readSeat();
@@ -25,7 +25,7 @@ function PlayFor({ seat }: { seat: Seat }) {
   const { data, error } = useGroupBundle(seat.groupId);
 
   const leave = () => {
-    if (!confirm('Leave this group on this phone? You can rejoin with the code if your OGL unlinks you.')) return;
+    if (!confirm('Leave this group on this phone? You can rejoin with the code if your Group Leader unlinks you.')) return;
     saveSeat(null);
     nav('/', { replace: true });
   };
@@ -57,7 +57,7 @@ function PlayFor({ seat }: { seat: Seat }) {
 }
 
 /**
- * Deaths stay hidden on phones until the OGL has moved past the reveal they
+ * Deaths stay hidden on phones until the Group Leader has moved past the reveal they
  * belong to, so a victim's own screen doesn't spoil the night or the verdict.
  */
 function shownAlive(g: Group, p: Player) {
@@ -73,7 +73,7 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
     case 'lobby':
       return (
         <>
-          <p className="big-line">You’re checked in. Waiting for your OGL to begin.</p>
+          <p className="big-line">You’re checked in. Waiting for your Group Leader to begin.</p>
           <p className="muted">{players.length} guest{players.length === 1 ? '' : 's'}: {players.map((p) => p.name).join(', ')}</p>
         </>
       );
@@ -88,7 +88,7 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
         </>
       );
     case 'night':
-      return <p className="big-line">Night {g.round} falls on the Hotel Lobby. Look to your OGL.</p>;
+      return <p className="big-line">Night {g.round} falls on the Hotel Lobby. Look to your Group Leader.</p>;
     case 'vote':
       if (!me.alive) return <p className="big-line">Spirits cannot vote. Watch the living decide.</p>;
       if (me.voted_round === g.round) {
@@ -103,9 +103,9 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
       }
       return <Ballot bundle={bundle} me={me} seat={seat} />;
     case 'verdict':
-      return <p className="big-line">The votes are counted. Your OGL will reveal the verdict.</p>;
+      return <p className="big-line">The votes are counted. Your Group Leader will reveal the verdict.</p>;
     case 'finale':
-      return <p className="big-line">All four nights are over. Follow your OGL to the finale.</p>;
+      return <p className="big-line">All four nights are over. Follow your Group Leader to the finale.</p>;
   }
 }
 
@@ -167,7 +167,7 @@ function Gone() {
     <div className="show">
       <div className="pass">
         <p className="big-line">This phone is no longer part of that group.</p>
-        <p className="muted">Your OGL may have removed you, or the group was deleted.</p>
+        <p className="muted">Your Group Leader may have removed you, or the group was deleted.</p>
         <Link className="btn btn-primary" to="/join" onClick={() => saveSeat(null)}>Join with a code</Link>
       </div>
     </div>

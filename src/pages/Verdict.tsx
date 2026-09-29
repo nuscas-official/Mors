@@ -91,7 +91,7 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
       )}
 
       <details className="ogl" onToggle={(e) => (e.currentTarget.open && !tally ? loadTally() : undefined)}>
-        <summary>OGL only: vote tally</summary>
+        <summary>Group Leader only: vote tally</summary>
         {tally?.length === 0 && <p className="muted">No votes were cast.</p>}
         {tally && tally.length > 0 && (
           <table>
@@ -102,7 +102,7 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
             </tbody>
           </table>
         )}
-        <p className="hint"><Link to={`/g/${g.id}`}>OGL dashboard</Link></p>
+        <p className="hint"><Link to={`/g/${g.id}`}>Group Leader dashboard</Link></p>
       </details>
     </div>
   );

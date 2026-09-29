@@ -9,7 +9,7 @@ import { Back, ErrorLine, HoldButton } from '../components/ui';
 
 /**
  * Admin dashboard: every group in the event, behind the EXCO passcode. While
- * unlocked, this device can also open any group's OGL screens.
+ * unlocked, this device can also open any group's Group Leader screens.
  */
 export function Exco() {
   const [pin, setPin] = useState<string | null>(excoPin);
@@ -106,7 +106,7 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
         {totalPoints(scores, settings)} pts{g.chorus ? ' · chorus' : ''}
       </p>
       <div className="btn-row">
-        <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as OGL</Link>
+        <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as Group Leader</Link>
         <HoldButton onHold={reveal} onRelease={() => setWolves(null)}>Hold to see werewolves</HoldButton>
         <button className="btn btn-ghost btn-sm" disabled={busy}
           onClick={() => act(`Reset ${groupTitle(g)} to room 1? All deaths, votes, marks and points are cleared. Roster, photo and roles stay.`, () => api.excoReset(pin, g.id))}>

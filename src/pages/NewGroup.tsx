@@ -34,7 +34,7 @@ export function NewGroup() {
           <input name="name" autoComplete="off" />
         </label>
         <p className="hint">
-          You’ll get a code for your group to join with on their phones. This device becomes the group’s OGL
+          You’ll get a code for your group to join with on their phones. This device becomes the group’s Group Leader
           console, so create it on the phone you’ll carry.
         </p>
         <ErrorLine error={error} />

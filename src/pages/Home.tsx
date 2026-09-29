@@ -19,7 +19,7 @@ export function Home() {
 
       <section className="card card--action">
         <h3>Guests</h3>
-        <p className="muted">Your OGL will give you a group code.</p>
+        <p className="muted">Your Group Leader will give you a group code.</p>
         {joined && <Link className="btn btn-primary btn-block" to="/play">Back to my group</Link>}
         <Link className={`btn btn-block${joined ? ' mt' : ' btn-primary'}`} to="/join">
           {joined ? 'Join a different group' : 'Join a group'}
@@ -28,7 +28,7 @@ export function Home() {
 
       <section>
         <div className="row-between">
-          <h2>OGL</h2>
+          <h2>Group Leader</h2>
           <Link className="btn btn-sm" to="/new">Create a group</Link>
         </div>
         {mine.length > 0 && <MyGroups ids={mine} />}

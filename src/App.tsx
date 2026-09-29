@@ -39,15 +39,15 @@ function GroupLoader({ id, Page }: { id: string; Page: ComponentType<GroupPagePr
   return <Page bundle={data} reload={reload} />;
 }
 
-/** OGL screens only open on the device that created the group, or for EXCO. */
+/** Group Leader screens only open on the device that created the group, or for EXCO. */
 function NotOgl() {
   return (
     <>
       <Back to="/">Home</Back>
-      <h1>OGL only</h1>
-      <p>This device isn’t the OGL console for this group.</p>
+      <h1>Group Leader only</h1>
+      <p>This device isn’t the Group Leader console for this group.</p>
       <p className="muted">
-        If you’re the OGL and switched phones, open the group from the <Link to="/admin">admin dashboard</Link> with
+        If you’re the Group Leader and switched phones, open the group from the <Link to="/admin">admin dashboard</Link> with
         the EXCO passcode.
       </p>
     </>

@@ -6,10 +6,10 @@ import { groupTitle } from '../lib/scoring';
 import { Passport } from '../components/Passport';
 import { Back, ErrorLine } from '../components/ui';
 
-/** Where the passport screens live and who is looking: the OGL console, or a player's phone. */
+/** Where the passport screens live and who is looking: the Group Leader console, or a player's phone. */
 export interface PassportView {
-  base: string; // `/g/<id>` for the OGL, `/play` for a player
-  token?: string; // a player's phone token; omitted for the OGL
+  base: string; // `/g/<id>` for the Group Leader, `/play` for a player
+  token?: string; // a player's phone token; omitted for the Group Leader
 }
 
 type Props = Pick<GroupPageProps, 'bundle'> & PassportView;

@@ -170,7 +170,7 @@ function RoomPoints({ bundle, reload }: { bundle: GroupBundle; reload: () => Pro
   );
 }
 
-/** Players join on their own phones with the code; the OGL starts the game once everyone is in. */
+/** Players join on their own phones with the code; the Group Leader starts the game once everyone is in. */
 function Lobby({ bundle, reload }: GroupPageProps) {
   const { group: g, players } = bundle;
   const { busy, error, run, setError } = useAction();

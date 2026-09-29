@@ -80,7 +80,7 @@ export function Night({ bundle, reload }: GroupPageProps) {
       )}
 
       <p className="hint ogl-link">
-        <Link to={`/g/${g.id}`}>OGL dashboard</Link>
+        <Link to={`/g/${g.id}`}>Group Leader dashboard</Link>
       </p>
     </div>
   );
