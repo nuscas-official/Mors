@@ -35,6 +35,7 @@ export function Home() {
       </section>
 
       <footer className="foot">
+        <Link to="/rejoin">Rejoin with a code</Link> ·{' '}
         <Link to="/admin">Admin</Link>
       </footer>
     </>

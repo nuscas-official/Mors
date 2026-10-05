@@ -73,6 +73,12 @@ export const api = {
     rpc<{ id: string; code: string; key: string }>('create_group', { p_number: number, p_name: name }),
   joinGroup: (code: string, name: string) =>
     rpc<{ group_id: string; player_id: string; token: string }>('join_group', { p_code: code, p_name: name }),
+  rejoin: (code: string) =>
+    rpc<{ kind: 'player'; group_id: string; player_id: string; token: string } | { kind: 'ogl'; group_id: string; key: string }>(
+      'rejoin', { p_code: code },
+    ),
+  myRejoinCode: (g: string, token: string) => rpc<string>('my_rejoin_code', { p_group: g, p_token: token }),
+  oglRejoinCode: (g: string) => rpc<string>('ogl_rejoin_code', { p_group: g, p_key: k(g) }),
   addPlayer: (g: string, name: string) => rpc<void>('add_player', { p_group: g, p_key: k(g), p_name: name }),
   removePlayer: (g: string, p: string) => rpc<void>('remove_player', { p_group: g, p_key: k(g), p_player: p }),
   unlinkPlayer: (g: string, p: string) => rpc<void>('unlink_player', { p_group: g, p_key: k(g), p_player: p }),

@@ -8,6 +8,7 @@ import { Back, Loading } from './components/ui';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
 import { Join } from './pages/Join';
+import { Rejoin } from './pages/Rejoin';
 import { Play } from './pages/Play';
 import { Dashboard } from './pages/Dashboard';
 import { PhotoUpload } from './pages/PhotoUpload';
@@ -79,6 +80,7 @@ export function App() {
           <Route path="/new" element={<NewGroup />} />
           <Route path="/join" element={<Join />} />
           <Route path="/join/:code" element={<Join />} />
+          <Route path="/rejoin" element={<Rejoin />} />
           <Route path="/play" element={<Play />} />
           <Route path="/play/*" element={<Navigate to="/play" replace />} />
           <Route path="/admin" element={<Exco />} />

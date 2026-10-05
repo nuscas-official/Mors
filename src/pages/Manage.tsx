@@ -28,6 +28,17 @@ export function Manage({ bundle, reload }: GroupPageProps) {
     act(() => api.renameGroup(g.id, Number(f.get('number')), String(f.get('name') ?? '')));
   };
 
+  const canEditRoster = g.stage === 'room';
+
+  const addPlayer = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const name = String(new FormData(form).get('name') ?? '').trim();
+    if (!name) return;
+    await act(() => api.addPlayer(g.id, name));
+    form.reset();
+  };
+
   const jump = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = String(new FormData(e.currentTarget).get('to'));
@@ -65,12 +76,15 @@ export function Manage({ bundle, reload }: GroupPageProps) {
         <h3>Players</h3>
         <ul className="list">
           {players.map((p) => (
-            <PlayerRow key={`${p.id}-${p.name}-${p.alive}`} player={p} busy={busy}
+            <PlayerRow key={`${p.id}-${p.name}-${p.alive}`} player={p} busy={busy} canRemove={canEditRoster}
               onRename={(name) => act(() => api.renamePlayer(g.id, p.id, name))}
               onUnlink={() => {
                 if (confirm(`Unlink ${p.name}’s phone? They can then rejoin with code ${g.code} on another phone, or vote on yours.`)) {
                   act(() => api.unlinkPlayer(g.id, p.id));
                 }
+              }}
+              onRemove={() => {
+                if (confirm(`Remove ${p.name} from the group? This can’t be undone.`)) act(() => api.removePlayer(g.id, p.id));
               }}
               onToggle={() => {
                 const to = p.alive ? 'a spirit' : 'living';
@@ -79,6 +93,14 @@ export function Manage({ bundle, reload }: GroupPageProps) {
             />
           ))}
         </ul>
+        {canEditRoster ? (
+          <form className="inline mt" onSubmit={addPlayer}>
+            <label>Add a player<input name="name" maxLength={40} autoComplete="off" /></label>
+            <button className="btn" disabled={busy}>Add</button>
+          </form>
+        ) : (
+          <p className="hint">Players can be added or removed between rooms, not during a night, vote or verdict.</p>
+        )}
         <p className="hint"><Link to={`/g/${g.id}/calibrate`}>Fix face markers</Link> · <Link to={`/g/${g.id}/photo`}>Replace photo</Link></p>
       </section>
 
@@ -126,8 +148,8 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   );
 }
 
-function PlayerRow({ player: p, busy, onRename, onUnlink, onToggle }: {
-  player: Player; busy: boolean; onRename: (n: string) => void; onUnlink: () => void; onToggle: () => void;
+function PlayerRow({ player: p, busy, onRename, onUnlink, onRemove, onToggle, canRemove }: {
+  player: Player; busy: boolean; onRename: (n: string) => void; onUnlink: () => void; onRemove: () => void; onToggle: () => void; canRemove: boolean;
 }) {
   const [name, setName] = useState(p.name);
   return (
@@ -137,6 +159,7 @@ function PlayerRow({ player: p, busy, onRename, onUnlink, onToggle }: {
       <button className={`btn btn-sm ${p.alive ? 'btn-ghost' : 'btn-danger'}`} onClick={onToggle} disabled={busy}>
         {p.alive ? 'Living' : 'Spirit'}
       </button>
+      {canRemove && <button className="btn btn-sm btn-ghost" onClick={onRemove} disabled={busy}>Remove</button>}
     </li>
   );
 }

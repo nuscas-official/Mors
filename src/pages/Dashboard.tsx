@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
@@ -46,12 +46,33 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
         </ul>
       </section>}
 
+      <LeaderRejoinCode groupId={g.id} />
+
       <section className="btn-row">
         <Link className="btn" to="passports">Passports</Link>
         <Link className="btn" to="calibrate">Face markers</Link>
         <Link className="btn" to="manage">Overrides</Link>
       </section>
     </>
+  );
+}
+
+/** The Group Leader's own rejoin code, for a crashed app or a swapped device. */
+function LeaderRejoinCode({ groupId }: { groupId: string }) {
+  const [code, setCode] = useState<string | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    api.oglRejoinCode(groupId).then(setCode).catch(() => setCode(null));
+  }, [groupId]);
+  if (!code) return null;
+  return (
+    <p className="hint">
+      {shown ? (
+        <>Group Leader rejoin code: <b className="join-code">{code}</b><br />Keep it somewhere safe. “Rejoin with a code” on the home screen restores Group Leader access on any device.</>
+      ) : (
+        <button className="linkish" onClick={() => setShown(true)}>Show my Group Leader rejoin code</button>
+      )}
+    </p>
   );
 }
 

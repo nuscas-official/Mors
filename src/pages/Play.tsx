@@ -67,6 +67,7 @@ function PlayFor({ seat }: { seat: Seat }) {
       )}
       <StageView bundle={data} me={me} seat={seat} />
       <NightLightbox bundle={data} />
+      <RejoinCode seat={seat} />
       <p className="hint ogl-link">
         <button className="linkish" onClick={leave}>Leave group</button>
       </p>
@@ -164,6 +165,24 @@ function OwnPassport({ group: g, me, token, nightRevealed }: { group: Group; me:
       {faded && <Passport group={g} player={{ ...me, alive }} faded={faded.has(me.id)} large />}
       <p className="muted">{alive ? 'Living guest' : 'Spirit'}</p>
     </div>
+  );
+}
+
+/** Lets a player get back in after a crash or a phone swap. Tap to reveal. */
+function RejoinCode({ seat }: { seat: Seat }) {
+  const [code, setCode] = useState<string | null>(null);
+  const { error, run } = useAction();
+  return (
+    <p className="hint">
+      {code ? (
+        <>Rejoin code: <b className="join-code">{code}</b><br />Note it down. If the app crashes or you switch phones, enter it under “Rejoin with a code”.</>
+      ) : (
+        <button className="linkish" onClick={async () => setCode((await run(() => api.myRejoinCode(seat.groupId, seat.token))) ?? null)}>
+          Show my rejoin code
+        </button>
+      )}
+      <ErrorLine error={error} />
+    </p>
   );
 }
 
