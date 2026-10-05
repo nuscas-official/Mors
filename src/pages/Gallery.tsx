@@ -4,6 +4,7 @@ import { excoPin } from '../lib/device';
 import { placeholderPhoto, preparePhoto } from '../lib/photo';
 import type { Group, Player } from '../lib/types';
 import { Face } from '../components/Face';
+import { CurseStat } from '../components/CurseInfo';
 import { Passport } from '../components/Passport';
 import { Cross, CrossSvg, PhotoStage, type StageMarker } from '../components/PhotoStage';
 import { VotePicker } from '../components/VotePicker';
@@ -187,7 +188,7 @@ function Specimens({ photo, count, markerSize, onMove }: {
       <Section title="Bits">
         <div className="stats">
           <div className="stat"><b>6/8</b><span>Living</span></div>
-          <div className="stat stat--curse"><b>3</b><span>Curse marks</span></div>
+          <CurseStat marks={3} />
           <div className="stat"><b>142</b><span>Points</span></div>
         </div>
         <div className="ic-callout">Tell the room IC: this group carries <b>3</b> curse marks.</div>
@@ -233,12 +234,12 @@ function PassportSection({ group, noPhoto, players }: { group: Group; noPhoto: G
         <button className="btn btn-sm" onClick={() => setName(LONG_NAME)}>Long name</button>
         <button className={`btn btn-sm${large ? ' btn-primary' : ''}`} onClick={() => setLarge(!large)}>Large</button>
       </div>
-      <p className="hint">Normal and faded side by side: the difference is the tell of the Dead, so it should be subtle but findable.</p>
+      <p className="hint">Normal and faded side by side. The Dead have three tells: a slightly desaturated photo, a birth year before 2000, and a blurred birthplace.</p>
       <div className={large ? 'gal-pp gal-pp--lg' : 'gal-pp'}>
         {pp('Villager', group, featured, false)}
         {pp('One of the Dead (faded)', group, featured, true)}
-        {pp('Annulled (dead)', group, { ...p1, alive: false }, false)}
-        {pp('Annulled, one of the Dead', group, { ...p1, alive: false }, true)}
+        {pp('Eliminated (crossed out)', group, { ...p1, alive: false }, false)}
+        {pp('Eliminated, one of the Dead', group, { ...p1, alive: false }, true)}
         {pp('No photo yet', noPhoto, featured, false)}
       </div>
     </Section>
@@ -302,13 +303,10 @@ function StageSection({ group, players, onMove }: {
 }
 
 function VerdictSection({ group, player }: { group: Group; player: Player }) {
-  const [correct, setCorrect] = useState(true);
   const [replay, setReplay] = useState(0);
   return (
     <Section title="Verdict">
       <div className="btn-row">
-        <button className={`btn btn-sm${correct ? ' btn-primary' : ''}`} onClick={() => { setCorrect(true); setReplay(replay + 1); }}>Dead caught</button>
-        <button className={`btn btn-sm${!correct ? ' btn-primary' : ''}`} onClick={() => { setCorrect(false); setReplay(replay + 1); }}>Innocent</button>
         <button className="btn btn-sm" onClick={() => setReplay(replay + 1)}>Replay</button>
       </div>
       <div className="show" key={replay}>
@@ -319,9 +317,7 @@ function VerdictSection({ group, player }: { group: Group; player: Player }) {
         </div>
         <p className="name-lg">{player.name}</p>
         <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
-          {correct
-            ? 'The mask slips. One of the Dead is unmasked, and the curse loosens by one mark.'
-            : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the Dead are still among you.'}
+          {player.name} is cast out and joins the dead.
         </p>
       </div>
     </Section>
@@ -353,7 +349,7 @@ function mockGroup(photo: Photo, markerSize: number): Group {
   return {
     id: 'gallery', number: 7, name: 'Gallery', code: 'K7QX',
     photo_path: photo.url, photo_aspect: photo.aspect, marker_size: markerSize,
-    round: 2, stage: 'night', curse_marks: 3, chorus: false, wolf_count: null,
+    round: 2, stage: 'night', curse_marks: 3, first_room: 0, chorus: false, wolf_count: null,
     created_at: '', updated_at: '',
   };
 }

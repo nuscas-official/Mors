@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction, useRejoinCodes } from '../lib/hooks';
-import { adjustedPoints, formulaLabel, groupTitle, stageLabel, totalPoints } from '../lib/scoring';
-import { ROUNDS, type GroupBundle, type Player } from '../lib/types';
+import { adjustedPoints, formulaLabel, groupTitle, phaseLabel, roomName, totalPoints } from '../lib/scoring';
+import { ROOMS, ROUNDS, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
@@ -17,9 +17,10 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
   return (
     <>
       <Back to="/">Home</Back>
-      <div className="row-between">
-        <h1>{groupTitle(g)}</h1>
-        <span className="chip chip--red">{stageLabel(g, players)}</span>
+      <h1>{groupTitle(g)}</h1>
+      <div className="room-now">
+        <p className="room-now__room">Room {g.round} of {ROUNDS} · {roomName(g)}</p>
+        <p className="room-now__phase">{phaseLabel(g, players)}</p>
       </div>
 
       <div className="stats">
@@ -123,7 +124,7 @@ function NextStep({ bundle, reload }: GroupPageProps) {
     case 'room':
       return (
         <div className="card card--action">
-          <h3>Room {g.round} of {ROUNDS}</h3>
+          <h3>Room {g.round} of {ROUNDS} · {roomName(g)}</h3>
           <div className="ic-callout">
             Tell the room IC: this group carries <b>{g.curse_marks}</b> curse mark{g.curse_marks === 1 ? '' : 's'}.
           </div>
@@ -257,6 +258,8 @@ function Lobby({ bundle, reload }: GroupPageProps) {
         <button className="btn" disabled={busy || !name.trim()}>Add</button>
       </form>
       <hr />
+      <FirstRoom bundle={bundle} reload={reload} />
+      <hr />
       <p className="hint">
         Mors will secretly pick the Dead when you start. Nobody sees who, including you.
       </p>
@@ -265,5 +268,31 @@ function Lobby({ bundle, reload }: GroupPageProps) {
         Start with {n} player{n === 1 ? '' : 's'}
       </button>
     </div>
+  );
+}
+
+/** The group tours the rooms in a fixed circular order; the Group Leader picks where it starts. */
+export function FirstRoom({ bundle, reload }: GroupPageProps) {
+  const { group: g } = bundle;
+  const { busy, error, run } = useAction();
+
+  const pick = async (room: number) => {
+    await run(() => api.setFirstRoom(g.id, room));
+    await reload();
+  };
+
+  return (
+    <>
+      <label>
+        First room
+        <select value={g.first_room ?? 0} disabled={busy} onChange={(e) => pick(Number(e.target.value))}>
+          {ROOMS.map((name, i) => <option key={name} value={i}>{name}</option>)}
+        </select>
+      </label>
+      <p className="hint">
+        Route: {Array.from({ length: ROUNDS }, (_, i) => `${i + 1}. ${roomName(g, i + 1)}`).join(' → ')}
+      </p>
+      <ErrorLine error={error} />
+    </>
   );
 }

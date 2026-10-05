@@ -49,7 +49,6 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
       ? <p className="big-line">The votes were split. No one could be accused, and the group moves on.</p>
       : null;
   } else if (accused) {
-    const correct = verdict.outcome === 'correct';
     body = (
       <>
         <p className="muted">The group has chosen</p>
@@ -64,11 +63,10 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
         <p className="name-lg">{accused.name}</p>
         {revealed && (
           <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
-            {correct
-              ? 'The mask slips. One of the Dead is unmasked, and the curse loosens by one mark.'
-              : players.some((p) => p.died_cause === 'chorus' && p.died_round === g.round)
-                ? 'An innocent guest, and the last of the living. The curse deepens by one mark, and the whole group now walks as spirits: the chorus.'
-                : 'An innocent guest. They join the spirits, the curse deepens by one mark, and the Dead are still among you.'}
+            {/* Never say whether the vote was right: the group reads it from the curse marks. */}
+            {players.some((p) => p.died_cause === 'chorus' && p.died_round === g.round)
+              ? `${accused.name} is cast out. No living guest remains, and the whole group now walks as spirits.`
+              : `${accused.name} is cast out and joins the dead.`}
           </p>
         )}
       </>

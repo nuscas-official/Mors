@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { GroupBundle, Night } from '../lib/types';
-import { toMarker } from './DeathPhoto';
+import { shownAlive, toMarker } from './DeathPhoto';
+import { CurseExplanation } from './CurseInfo';
 import { PhotoStage } from './PhotoStage';
 
 /** Whether the Group Leader has tapped Reveal on this night (and not re-resolved it since). */
@@ -32,14 +33,14 @@ export function NightNews({ victims, chorus }: { victims: { name: string }[]; ch
     <>
       <p className="big-line">
         {victims.length === 0
-          ? 'The night passes quietly. No one was taken.'
-          : `${listNames(victims)} ${victims.length > 1 ? 'were' : 'was'} taken in the night.`}
+          ? 'The night passes quietly. You wake up, ready for the next day.'
+          : `${listNames(victims)} ${victims.length > 1 ? 'were' : 'was'} found dead in the morning...`}
       </p>
       {chorus && (
-        <p className="big-line">No living guest remains. The whole group now walks as spirits: the chorus.</p>
+        <p className="big-line">No living guest remains. The whole group now walks as spirits.</p>
       )}
       {victims.length > 0 && !chorus && (
-        <p className="muted">They join the spirits. They may watch, but not answer or vote.</p>
+        <p className="muted">As part of the dead, they may watch, but not vote.</p>
       )}
     </>
   );
@@ -65,6 +66,8 @@ export function NightLightbox({ bundle }: { bundle: GroupBundle }) {
   const { night, victims, tonight, earlier } = nightDeaths(bundle);
   const pending = g.stage === 'night' && isRevealed(night) && !!g.photo_path;
   const [closed, setClosed] = useState<string | null>(null);
+  // After Night 1, a second page introduces the stats that were kept hidden until now.
+  const [explaining, setExplaining] = useState(false);
   const open = pending && !!night && closed !== seenKey(night) && !seen(night);
 
   useEffect(() => {
@@ -87,6 +90,22 @@ export function NightLightbox({ bundle }: { bundle: GroupBundle }) {
     setClosed(seenKey(night));
   };
 
+  if (explaining) {
+    const living = bundle.players.filter((p) => shownAlive(g, p, true)).length;
+    return (
+      <div className="lightbox" role="dialog" aria-modal="true" aria-label="Curse marks">
+        <div className="lightbox-inner lightbox-explain">
+          <h1>{living}/{bundle.players.length} remain</h1>
+          <p className="muted">Guests still standing. The dead may watch, but not vote.</p>
+          <div className="stat stat--curse explain-mark"><b>{g.curse_marks}</b><span>Curse marks</span></div>
+          <p className="big-line">Your group is cursed.</p>
+          <CurseExplanation />
+          <button className="btn btn-primary btn-block" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={`Night ${g.round}`}>
       <div className="lightbox-inner">
@@ -94,7 +113,11 @@ export function NightLightbox({ bundle }: { bundle: GroupBundle }) {
         <PhotoStage group={g} crossed={earlier.map(toMarker)} animate={tonight.map(toMarker)} />
         <div className="later" style={{ '--d': `${afterCrosses(tonight.length)}s` } as CSSProperties}>
           <NightNews victims={victims} chorus={night.chorus_triggered} />
-          <button className="btn btn-primary btn-block" onClick={close}>Close</button>
+          {g.round === 1 ? (
+            <button className="btn btn-primary btn-block" onClick={() => setExplaining(true)}>Continue</button>
+          ) : (
+            <button className="btn btn-primary btn-block" onClick={close}>Close</button>
+          )}
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { useAction, useGroupBundle } from '../lib/hooks';
 import { groupTitle, totalPoints } from '../lib/scoring';
 import { ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto, shownAlive } from '../components/DeathPhoto';
+import { CurseStat } from '../components/CurseInfo';
 import { Face } from '../components/Face';
 import { VotePicker } from '../components/VotePicker';
 import { isRevealed, NightLightbox } from '../components/NightReveal';
@@ -81,7 +82,7 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
     case 'lobby':
       return (
         <>
-          <p className="big-line">You’re checked in. Waiting for your Group Leader to begin.</p>
+          <p className="big-line">You’re checked in at Hotel Monad. Waiting for your Tour Guide to begin.</p>
           <p className="muted">{players.length} guest{players.length === 1 ? '' : 's'}: {players.map((p) => p.name).join(', ')}</p>
         </>
       );
@@ -90,15 +91,15 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
         <>
           <p className="big-line">Room {g.round} of {ROUNDS}</p>
           <p className="muted">
-            {me.alive ? 'Stay with your group.' : 'You may watch, but not answer.'} Your group carries{' '}
-            {g.curse_marks} curse mark{g.curse_marks === 1 ? '' : 's'}.
+            {me.alive ? 'Stay with your group.' : 'You may watch, but not answer.'}
+            {g.round > 1 && <> Your group carries {g.curse_marks} curse mark{g.curse_marks === 1 ? '' : 's'}.</>}
           </p>
         </>
       );
     case 'night':
-      return <p className="big-line">Night {g.round} falls on the Hotel Lobby. Look to your Group Leader.</p>;
+      return <p className="big-line">Night {g.round} falls on Monad...</p>;
     case 'vote':
-      if (!me.alive) return <p className="big-line">Spirits cannot vote. Watch the living decide.</p>;
+      if (!me.alive) return <p className="big-line">Spirits cannot vote.</p>;
       if (me.voted_round === g.round) {
         const living = players.filter((p) => p.alive);
         const sealed = living.filter((p) => p.voted_round === g.round).length;
@@ -111,9 +112,9 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
       }
       return <Ballot bundle={bundle} me={me} seat={seat} />;
     case 'verdict':
-      return <p className="big-line">The votes are counted. Your Group Leader will reveal the verdict.</p>;
+      return <p className="big-line">The votes are counted.</p>;
     case 'finale':
-      return <p className="big-line">All four nights are over. Follow your Group Leader to the finale.</p>;
+      return <p className="big-line">It is the day of The Grand Finale.</p>;
   }
 }
 
@@ -132,8 +133,8 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
 
   return (
     <>
-      <h1>Who do you suspect?</h1>
-      <p className="muted">Your vote is secret. Keep your screen to yourself.</p>
+      <p className='text-crimson'>The most likely "extra person" who came to Monad without an invite is...</p>
+      <p className="muted" style={{ fontSize: '0.8rem' }}>Your vote is secret. Keep your screen to yourself.</p>
       <VotePicker group={g} players={players} choice={choice} onChoose={setChoice} />
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
@@ -147,10 +148,19 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
 function GroupStats({ bundle, nightRevealed }: { bundle: GroupBundle; nightRevealed: boolean }) {
   const { group: g, players, scores, settings } = bundle;
   const living = players.filter((p) => shownAlive(g, p, nightRevealed)).length;
+  // Until Night 1 is revealed, the deaths and the curse are still a surprise.
+  const beforeFirstNight = g.round === 1 && (g.stage === 'room' || (g.stage === 'night' && !nightRevealed));
+  if (beforeFirstNight) {
+    return (
+      <div className="stats stats--one">
+        <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
+      </div>
+    );
+  }
   return (
     <div className="stats">
-      <div className="stat"><b>{living}/{players.length}</b><span>Living</span></div>
-      <div className="stat stat--curse"><b>{g.curse_marks}</b><span>Curse marks</span></div>
+      <div className="stat"><b>{living}/{players.length}</b><span>Remaining</span></div>
+      <CurseStat marks={g.curse_marks} />
       <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
     </div>
   );
@@ -163,7 +173,7 @@ function OwnPassport({ group: g, me, token, nightRevealed }: { group: Group; me:
     <div className="me">
       <ErrorLine error={error} />
       {faded && <Passport group={g} player={{ ...me, alive }} faded={faded.has(me.id)} large />}
-      <p className="muted">{alive ? 'Living guest' : 'Spirit'}</p>
+      <p className="muted">{alive ? 'Part of the group' : 'Part of the dead'}</p>
     </div>
   );
 }
@@ -175,7 +185,7 @@ function RejoinCode({ seat }: { seat: Seat }) {
   return (
     <p className="hint">
       {code ? (
-        <>Rejoin code: <b className="join-code">{code}</b><br />Note it down. If the app crashes or you switch phones, enter it under “Rejoin with a code”.</>
+        <>Rejoin code: <p className="join-code">{code}</p><br />Note it down. If the app crashes or you switch phones, enter it under “Rejoin with a code”.</>
       ) : (
         <button className="linkish" onClick={async () => setCode((await run(() => api.myRejoinCode(seat.groupId, seat.token))) ?? null)}>
           Show my rejoin code

@@ -38,9 +38,15 @@ Right after the cross-out reveal, Mors switches to an (anonymous) vote screen, p
 
 ## Passport / hint of the Dead
 
-Each player gets an in-app "passport" page (framed as their Zapolyarny travel document): name, headshot, an issue date, a faux stamp.
+Each player gets an in-app "passport" page (framed as their Monad travel document, styled like an archive card): name, birthday, birthplace, issue date (31 Oct 2026), party number, a framed headshot with their name signed under it, and placeholder lore text. Players who have been eliminated get the same red X used on the group photo drawn over their headshot (without the black mist).
 
-To keep this simple to build and QA, the passport of each of the Dead differs by exactly one fixed visual tell applied consistently across every group — e.g. their photo rendered slightly desaturated, or their issue-date stamp shown smudged/illegible. The same rule every session means no per-group bespoke design, and it's subtle enough to reward players who compare passports side by side rather than being obvious at a glance.
+The passports of the Dead differ by three fixed tells, applied consistently across every group:
+
+1. **Photo:** their headshot is rendered slightly desaturated. Kept mild on purpose, since it is one hint among several.
+2. **Birth year:** every living player was born between 2000 and 2008 (inclusive); the Dead were born before 2000. The day and month are derived from the player and never change.
+3. **Birthplace:** everyone's birthplace is UTown, but on the Dead's passports it is blurred out.
+
+The same rules every session mean no per-group bespoke design. No single tell is conclusive at a glance; together they reward players who compare passports side by side.
 
 ## Curse marks & points
 

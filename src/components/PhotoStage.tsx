@@ -75,8 +75,9 @@ export function Cross({ m, delay }: { m: { x: number; y: number }; delay?: numbe
  * animated: each stroke is wiped on by a mask line running along it while the
  * cross drops onto the face, and the mist fades in behind it as it lands. Coordinates are the source art's pixels (785 × 1080);
  * the art is placed so the crossing, not the image centre, sits on the face.
+ * Without `mist` it is just the red X (as on a passport photo).
  */
-export function CrossSvg() {
+export function CrossSvg({ mist = true }: { mist?: boolean }) {
   const id = `xo${useId().replace(/\W/g, '')}`;
   return (
     <svg className="xo-art" viewBox="0 0 785 1080" aria-hidden>
@@ -88,7 +89,7 @@ export function CrossSvg() {
           <line x1="612" y1="167" x2="218" y2="593" pathLength={100} />
         </mask>
       </defs>
-      <image className="xo-mist" href={mistUrl} width="785" height="1080" />
+      {mist && <image className="xo-mist" href={mistUrl} width="785" height="1080" />}
       <g className="xo-cross">
         <image href={stroke1Url} width="785" height="1080" mask={`url(#${id}a)`} />
         <image href={stroke2Url} width="785" height="1080" mask={`url(#${id}b)`} />

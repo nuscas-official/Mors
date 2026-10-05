@@ -44,7 +44,7 @@ export function Join() {
           Your name
           <input name="name" maxLength={40} autoComplete="given-name" required />
         </label>
-        <p className="hint">Use the name your group knows you by. If two of you share a name, add an initial.</p>
+        <p className="hint">Write your preferred name for this event! If someone else wants the same name, well, you have to fight it out.</p>
         <ErrorLine error={error} />
         <button className="btn btn-primary btn-block" disabled={busy || code.length !== 5}>
           {busy ? 'Joining…' : 'Join'}

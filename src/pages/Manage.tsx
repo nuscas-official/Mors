@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api, fetchLog } from '../lib/api';
 import { useAction, useRejoinCodes } from '../lib/hooks';
-import { groupTitle } from '../lib/scoring';
+import { groupTitle, roomName } from '../lib/scoring';
 import { ROUNDS, type LogEntry, type Player } from '../lib/types';
 import { Back, ErrorLine } from '../components/ui';
+import { FirstRoom } from './Dashboard';
 
 /** Manual overrides for fixing mis-taps and data-entry mistakes live. */
 export function Manage({ bundle, reload }: GroupPageProps) {
@@ -123,13 +124,18 @@ export function Manage({ bundle, reload }: GroupPageProps) {
       </section>
 
       <section className="card">
+        <h3>Room order</h3>
+        <FirstRoom bundle={bundle} reload={reload} />
+      </section>
+
+      <section className="card">
         <h3>Stage</h3>
         <p className="muted">Currently: {g.stage === 'finale' ? 'finale' : `round ${g.round}, ${g.stage}`}</p>
         <form className="inline" onSubmit={jump}>
           <label>
             Jump to
             <select name="to" defaultValue={String(g.round)}>
-              {Array.from({ length: ROUNDS }, (_, i) => <option key={i} value={i + 1}>Room {i + 1}</option>)}
+              {Array.from({ length: ROUNDS }, (_, i) => <option key={i} value={i + 1}>Room {i + 1} · {roomName(g, i + 1)}</option>)}
               <option value="finale">Finale</option>
             </select>
           </label>

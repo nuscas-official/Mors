@@ -13,6 +13,8 @@ export interface Group {
   round: number;
   stage: Stage;
   curse_marks: number;
+  /** Index into ROOMS of this group's room 1. */
+  first_room: number;
   chorus: boolean;
   wolf_count: number | null;
   created_at: string;
@@ -86,3 +88,6 @@ export interface GroupBundle {
 }
 
 export const ROUNDS = 4;
+
+/** Every group visits these in this circular order, starting from its own first_room. */
+export const ROOMS = ['Library', 'Casino', 'Masquerade', 'Wedding Hall'] as const;

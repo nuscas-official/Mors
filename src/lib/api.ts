@@ -117,6 +117,8 @@ export const api = {
     rpc<void>('rename_player', { p_group: g, p_key: k(g), p_player: p, p_name: name }),
   setPlayerAlive: (g: string, p: string, alive: boolean) =>
     rpc<void>('set_player_alive', { p_group: g, p_key: k(g), p_player: p, p_alive: alive }),
+  setFirstRoom: (g: string, room: number) =>
+    rpc<void>('set_first_room', { p_group: g, p_key: k(g), p_room: room }),
   adjustCurse: (g: string, delta: number) => rpc<void>('adjust_curse', { p_group: g, p_key: k(g), p_delta: delta }),
   setStage: (g: string, round: number, stage: 'room' | 'finale') =>
     rpc<void>('set_stage', { p_group: g, p_key: k(g), p_round: round, p_stage: stage }),

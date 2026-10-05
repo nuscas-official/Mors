@@ -1,3 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Great+Vibes&display=swap');
+/* Digits only: Georgia's old-style figures dip below the baseline, so 0–9 come from Libre Baskerville. */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville&display=swap&text=0123456789');
+
 :root {
   --bg: #0d0909;
   --surface: #161010;
@@ -9,10 +13,12 @@
   --crimson-hi: #c9363f;
   --crimson-lo: #3a1417;
   --bone: #d9cfc4;
-  --serif: Georgia, 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --sans: 'Figtree', system-ui,-apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
 }
+
+.text-crimson { color: var(--crimson-hi); }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--sans); }
@@ -72,9 +78,14 @@ section { margin: 1.5rem 0; }
 .foot a { color: var(--muted); }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+.stats--one { grid-template-columns: 1fr; }
+.curse-tip { position: relative; display: grid; }
+.stat--tap { font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.curse-pop { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 20; width: min(280px, calc(100vw - 32px)); padding: 12px 14px; text-align: left; font-size: .9rem; background: var(--surface-2); border: 1px solid var(--crimson); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); animation: fade .2s both; }
+.curse-pop p { margin: 0 0 8px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 .stat b { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: normal; }
-.stat span { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.stat span { font-size: .75rem; color: var(--muted); letter-spacing: .06em; }
 .stat--curse b { color: var(--crimson-hi); }
 
 .roster li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
@@ -88,7 +99,7 @@ section { margin: 1.5rem 0; }
 .player-row .who small { display: block; }
 
 /* join codes & a player's own phone */
-.join-code { font-family: var(--serif); font-size: 3rem; letter-spacing: .3em; text-align: center; color: var(--bone); margin: 8px 0; }
+.join-code { font-family: var(--serif); font-size: 2rem; letter-spacing: .2em; text-align: center; color: var(--bone); margin: 8px 0; }
 .hint a { word-break: break-all; }
 .code-input { font-size: 1.6rem; letter-spacing: .3em; text-transform: uppercase; text-align: center; }
 .me { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 16px 0 8px; }
@@ -147,6 +158,8 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 .lightbox { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; background: rgba(5, 2, 2, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .4s both; }
 .lightbox-inner { width: 100%; max-width: 900px; margin: auto; text-align: center; }
 .lightbox-inner h1 { font-size: 2rem; margin: 0 0 4px; }
+.lightbox-explain { max-width: 480px; }
+.explain-mark { display: inline-block; min-width: 140px; margin: 16px 0 4px; }
 .lightbox .stage { box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0, 0, 0, .8); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
@@ -158,6 +171,10 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 /* group-facing screens */
 .show { text-align: center; padding-top: 8px; }
 .show h1 { font-size: 2rem; margin-top: 8px; }
+.room-now { margin: -4px 0 16px; }
+.room-now p { margin: 0; font-family: var(--serif); }
+.room-now__room { font-size: 1.3rem; color: var(--text); }
+.room-now .room-now__phase { font-size: 1.05rem; color: var(--muted); margin-top: 2px; }
 .big-line { font-family: var(--serif); font-size: 1.3rem; margin: 20px 0; }
 .pass { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
 .pass .name, .name-lg { font-family: var(--serif); font-size: 2.2rem; margin: 0; }
@@ -193,23 +210,41 @@ input[type=range] { padding: 0; accent-color: var(--crimson); border: 0; backgro
 .ogl summary { color: var(--muted); cursor: pointer; padding: 8px 0; }
 .ogl-link { margin-top: 32px; }
 
-/* passports */
+/* passports, styled after an archive card: punched margin, vertical nation, framed photo */
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
-.pp { position: relative; display: block; text-decoration: none; background: #e7dccd; color: #2a1a18; border-radius: 6px; padding: 12px 14px 14px; font-family: var(--serif); overflow: hidden; text-align: left; }
-.pp-head { display: flex; justify-content: space-between; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid #8a6e62; padding-bottom: 6px; margin-bottom: 10px; color: #6b2a24; }
-.pp-body { display: flex; gap: 12px; }
-.pp-photo { width: 96px; border: 1px solid #8a6e62; background: #bbb; }
-/* The fixed tell of the Dead (TELL in Passport.tsx). Subtle on purpose. */
-.face--faded img { filter: saturate(.35) contrast(.96); }
-.pp dl { margin: 0; font-size: .78rem; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-content: start; }
-.pp dt { text-transform: uppercase; letter-spacing: .06em; color: #7c6358; font-size: .62rem; padding-top: 3px; }
-.pp dd { margin: 0; font-family: var(--sans); font-weight: 600; overflow-wrap: anywhere; }
-.pp-stamp { position: absolute; right: 14px; bottom: 12px; width: 76px; height: 76px; border: 2px solid rgba(143, 28, 34, .7); border-radius: 50%; color: rgba(143, 28, 34, .75); display: flex; align-items: center; justify-content: center; text-align: center; font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-14deg); line-height: 1.3; }
-.pp-mrz { margin-top: 12px; font-family: ui-monospace, Consolas, monospace; font-size: .66rem; letter-spacing: .08em; color: #5a4a44; word-break: break-all; padding-right: 84px; }
-.pp-void { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-10deg); border: 3px solid #8f1c22; color: #8f1c22; padding: 2px 12px; font-family: var(--sans); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
-.pp--lg { max-width: 460px; margin: 8px auto 0; }
-.pp--lg .pp-photo { width: 140px; }
-.pp--lg dl { font-size: .92rem; }
+.pp { --serif: Georgia, 'Times New Roman', serif; --ink: #2b2420; --gold: #8a7350; --tint: #dcd6cb; position: relative; display: block; text-decoration: none; background: #f4f1ea; color: var(--ink); border-radius: 4px; padding: 1.1em 1.1em 1.2em 2.4em; font-size: 13px; overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.pp-perf { position: absolute; left: 0; top: 0; bottom: 0; width: 1.6em; border-right: 1px dashed #c7c0b4;
+  background: radial-gradient(circle at 50% 50%, #1a1212 0 .38em, transparent .42em) 50% 0 / 100% 3.2em repeat-y; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1em; }
+.pp-brand, .pp-kind { display: flex; flex-direction: column; font-family: var(--serif); letter-spacing: .14em; text-transform: uppercase; line-height: 1.1; }
+.pp-brand { color: var(--gold); font-size: 1.05em; padding-left: .5em; border-left: 3px solid var(--gold); }
+.pp-kind { align-items: flex-end; font-size: .95em; }
+.pp small { font-family: var(--sans); font-size: .62em; letter-spacing: .12em; color: #8c8378; margin-top: 2px; }
+.pp-main { display: flex; gap: .4em; }
+.pp-nation { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: 2.6em; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); line-height: 1; align-self: flex-end; }
+.pp-panel { position: relative; flex: 1; display: flex; gap: .8em; background: var(--tint); padding: .9em .8em 1.6em; margin-top: 1.4em; }
+.pp-emblem { position: absolute; left: 12%; top: 28%; width: 46%; color: #fff; opacity: .55; pointer-events: none; }
+.pp dl { position: relative; flex: 1; margin: 0; display: flex; flex-direction: column; gap: .35em; min-width: 0; }
+.pp dl > div { display: flex; justify-content: space-between; gap: .6em; padding: .2em .3em; }
+.pp dl > div:nth-child(odd) { background: rgba(255, 255, 255, .35); }
+.pp dt { font-size: .78em; color: #6d6459; white-space: nowrap; }
+.pp dt::after { content: ' /'; }
+.pp dd { margin: 0; font-weight: 600; font-size: .88em; text-align: right; overflow-wrap: break-word; min-width: 0; }
+.pp-frame { position: relative; margin: -2.2em 0 0; flex: none; width: 42%; align-self: flex-start; padding: .35em; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.pp-photo { width: 100%; background: #bbb; color: #666; }
+.pp-sign { position: absolute; right: 0; bottom: -1.3em; font-family: 'Great Vibes', cursive; font-size: 1.9em; line-height: 1; color: #a4864f; transform: rotate(-6deg); transform-origin: right bottom; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); pointer-events: none; }
+.pp-sign--long { font-size: 1.35em; }
+/* Tells of the Dead (TELLS in Passport.tsx). Subtle on purpose: one hint among several. */
+.face--faded img { filter: saturate(.65) contrast(.97); }
+.pp .pp-blurred { filter: blur(3px); user-select: none; }
+.pp-motto { margin: 1.6em 0 1em; font-family: var(--serif); font-size: .9em; text-align: right; color: #4a423b; }
+.pp-motto::before { content: ''; display: inline-block; width: 3em; height: 1px; background: currentColor; vertical-align: middle; margin-right: .6em; }
+.pp-notes { position: relative; background: var(--tint); padding: .9em 1em; font-size: .78em; line-height: 1.6; color: #4a423b; }
+.pp-notes p { margin: 0 0 .4em; }
+.pp-notes p:last-child { margin: 0; }
+.pp-notes::after { content: '✦'; position: absolute; right: .6em; bottom: .2em; font-size: 2.4em; color: #fff; opacity: .7; }
+.pp > .xo { --ms: .6; left: 50%; top: 50%; z-index: 1; }
+.pp--lg { max-width: 460px; margin: 8px auto 0; font-size: clamp(13px, 3.6vw, 16px); }
 
 /* tables */
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }

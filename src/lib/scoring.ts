@@ -1,4 +1,4 @@
-import type { Group, Player, RoomScore, Settings, DeadTier } from './types';
+import { ROOMS, type Group, type Player, type RoomScore, type Settings, type DeadTier } from './types';
 
 // The curse-mark formula is still TBD with the activities team; EXCO can switch
 // between a flat deduction and a multiplier from the EXCO view.
@@ -19,6 +19,24 @@ export function formulaLabel(s: Settings): string {
 
 export function groupTitle(g: Group): string {
   return `Group ${g.number}${g.name ? ` · ${g.name}` : ''}`;
+}
+
+/** The named room a group is in for a given round, following its circular order. */
+export function roomName(g: Group, round = g.round): string {
+  return ROOMS[(((g.first_room ?? 0) + round - 1) % ROOMS.length + ROOMS.length) % ROOMS.length];
+}
+
+/** What the group is doing right now within its current room. */
+export function phaseLabel(g: Group, players?: Player[]): string {
+  if (g.stage === 'lobby') return 'Check-in';
+  if (!g.photo_path || players?.some((p) => p.marker_x == null)) return 'Setup';
+  switch (g.stage) {
+    case 'room': return 'Day · before resolving the night';
+    case 'night': return 'Night reveal';
+    case 'vote': return 'Voting';
+    case 'verdict': return 'Verdict';
+    case 'finale': return 'Finale';
+  }
 }
 
 export function stageLabel(g: Group, players?: Player[]): string {
