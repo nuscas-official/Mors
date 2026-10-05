@@ -12,10 +12,19 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   const { group: g, players, scores } = bundle;
   const { busy, error, run } = useAction();
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [codes, setCodes] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchLog(g.id).then(setLog).catch(() => {});
   }, [g.id, g.updated_at]);
+
+  // Refetched when the roster or anyone's phone link changes, so rejoined players keep their code.
+  const phoneKey = players.map((p) => `${p.id}${p.linked ? 1 : 0}`).join();
+  useEffect(() => {
+    api.playerRejoinCodes(g.id)
+      .then((rows) => setCodes(Object.fromEntries(rows.map((r) => [r.player_id, r.rejoin_code]))))
+      .catch(() => {});
+  }, [g.id, phoneKey]);
 
   const act = async (fn: () => Promise<unknown>) => {
     await run(fn);
@@ -76,7 +85,7 @@ export function Manage({ bundle, reload }: GroupPageProps) {
         <h3>Players</h3>
         <ul className="list">
           {players.map((p) => (
-            <PlayerRow key={`${p.id}-${p.name}-${p.alive}`} player={p} busy={busy} canRemove={canEditRoster}
+            <PlayerRow key={`${p.id}-${p.name}-${p.alive}`} player={p} busy={busy} canRemove={canEditRoster} code={p.linked ? codes[p.id] : undefined}
               onRename={(name) => act(() => api.renamePlayer(g.id, p.id, name))}
               onUnlink={() => {
                 if (confirm(`Unlink ${p.name}’s phone? They can then rejoin with code ${g.code} on another phone, or vote on yours.`)) {
@@ -148,13 +157,14 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   );
 }
 
-function PlayerRow({ player: p, busy, onRename, onUnlink, onRemove, onToggle, canRemove }: {
-  player: Player; busy: boolean; onRename: (n: string) => void; onUnlink: () => void; onRemove: () => void; onToggle: () => void; canRemove: boolean;
+function PlayerRow({ player: p, busy, onRename, onUnlink, onRemove, onToggle, canRemove, code }: {
+  player: Player; busy: boolean; onRename: (n: string) => void; onUnlink: () => void; onRemove: () => void; onToggle: () => void; canRemove: boolean; code?: string;
 }) {
   const [name, setName] = useState(p.name);
   return (
     <li className="player-row">
       <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== p.name && onRename(name)} />
+      {code && <span className="chip" title="Rejoin code">{code}</span>}
       {p.linked && <button className="btn btn-sm btn-ghost" onClick={onUnlink} disabled={busy}>Unlink phone</button>}
       <button className={`btn btn-sm ${p.alive ? 'btn-ghost' : 'btn-danger'}`} onClick={onToggle} disabled={busy}>
         {p.alive ? 'Living' : 'Spirit'}

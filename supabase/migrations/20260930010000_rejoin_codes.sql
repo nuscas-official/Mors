@@ -86,3 +86,15 @@ begin
 end $$;
 
 revoke execute on function public._new_rejoin_code(int) from public, anon, authenticated;
+
+-- Every linked player's code, for the Group Leader to read out when a phone dies.
+create function public.player_rejoin_codes(p_group uuid, p_key text)
+returns table (player_id uuid, rejoin_code text)
+language plpgsql security definer set search_path = public as $$
+begin
+  perform _ogl(p_group, p_key);
+  return query
+    select t.player_id, t.rejoin_code
+    from player_tokens t join players p on p.id = t.player_id
+    where p.group_id = p_group;
+end $$;
