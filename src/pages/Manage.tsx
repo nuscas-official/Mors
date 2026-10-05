@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api, fetchLog } from '../lib/api';
-import { useAction } from '../lib/hooks';
+import { useAction, useRejoinCodes } from '../lib/hooks';
 import { groupTitle } from '../lib/scoring';
 import { ROUNDS, type LogEntry, type Player } from '../lib/types';
 import { Back, ErrorLine } from '../components/ui';
@@ -12,19 +12,11 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   const { group: g, players, scores } = bundle;
   const { busy, error, run } = useAction();
   const [log, setLog] = useState<LogEntry[]>([]);
-  const [codes, setCodes] = useState<Record<string, string>>({});
+  const { codes, error: codesError } = useRejoinCodes(g.id, players);
 
   useEffect(() => {
     fetchLog(g.id).then(setLog).catch(() => {});
   }, [g.id, g.updated_at]);
-
-  // Refetched when the roster or anyone's phone link changes, so rejoined players keep their code.
-  const phoneKey = players.map((p) => `${p.id}${p.linked ? 1 : 0}`).join();
-  useEffect(() => {
-    api.playerRejoinCodes(g.id)
-      .then((rows) => setCodes(Object.fromEntries(rows.map((r) => [r.player_id, r.rejoin_code]))))
-      .catch(() => {});
-  }, [g.id, phoneKey]);
 
   const act = async (fn: () => Promise<unknown>) => {
     await run(fn);
@@ -61,7 +53,7 @@ export function Manage({ bundle, reload }: GroupPageProps) {
       <Back to={`/g/${g.id}`}>{groupTitle(g)}</Back>
       <h1>Overrides</h1>
       <p className="muted">For fixing mistakes during live play. Every change is logged.</p>
-      <ErrorLine error={error} />
+      <ErrorLine error={error ?? (codesError && `Rejoin codes: ${codesError}`)} />
 
       <section className="card">
         <h3>Group</h3>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
-import { fetchAllBundles, fetchGroupBundle } from './api';
+import { api, fetchAllBundles, fetchGroupBundle } from './api';
 import type { GroupBundle } from './types';
 
 const GROUP_TABLES = ['players', 'room_scores', 'nights', 'verdicts'] as const;
@@ -79,4 +79,20 @@ export function useAction() {
     }
   }, []);
   return { busy, error, run, setError };
+}
+
+/** The Group Leader's view of each linked player's rejoin code, refreshed when phone links change. */
+export function useRejoinCodes(groupId: string, players: { id: string; linked: boolean }[]) {
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const phoneKey = players.map((p) => `${p.id}${p.linked ? 1 : 0}`).join();
+  useEffect(() => {
+    api.playerRejoinCodes(groupId)
+      .then((rows) => {
+        setCodes(Object.fromEntries(rows.map((r) => [r.player_id, r.rejoin_code])));
+        setError(null);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [groupId, phoneKey]);
+  return { codes, error };
 }

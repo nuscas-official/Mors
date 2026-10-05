@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
-import { useAction } from '../lib/hooks';
+import { useAction, useRejoinCodes } from '../lib/hooks';
 import { adjustedPoints, formulaLabel, groupTitle, stageLabel, totalPoints } from '../lib/scoring';
 import { ROUNDS, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
@@ -12,6 +12,7 @@ import { Back, ErrorLine } from '../components/ui';
 export function Dashboard({ bundle, reload }: GroupPageProps) {
   const { group: g, players, scores, settings } = bundle;
   const living = players.filter((p) => p.alive).length;
+  const { codes } = useRejoinCodes(g.id, players);
 
   return (
     <>
@@ -41,6 +42,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
                 {p.name}
                 <small>{statusLine(p)}</small>
               </span>
+              {p.linked && codes[p.id] && <span className="chip" title="Rejoin code">{codes[p.id]}</span>}
             </li>
           ))}
         </ul>
@@ -199,6 +201,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
   const { group: g, players } = bundle;
   const { busy, error, run, setError } = useAction();
   const [name, setName] = useState('');
+  const { codes, error: codesError } = useRejoinCodes(g.id, players);
   const joinUrl = `${location.origin}${location.pathname}#/join/${g.code}`;
   const n = players.length;
 
@@ -238,6 +241,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
               {p.name}
               <small>{p.linked ? 'on their phone' : 'no phone · votes on your device'}</small>
             </span>
+            {p.linked && codes[p.id] && <span className="chip" title="Rejoin code">{codes[p.id]}</span>}
             <button className="btn btn-ghost btn-sm" disabled={busy}
               onClick={() => confirm(`Remove ${p.name}?`) && act(() => api.removePlayer(g.id, p.id))}>
               Remove
@@ -256,7 +260,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
       <p className="hint">
         Mors will secretly pick the Dead when you start. Nobody sees who, including you.
       </p>
-      <ErrorLine error={error} />
+      <ErrorLine error={error ?? (codesError && `Rejoin codes: ${codesError}`)} />
       <button className="btn btn-primary btn-block" onClick={start} disabled={busy}>
         Start with {n} player{n === 1 ? '' : 's'}
       </button>
