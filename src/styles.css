@@ -281,3 +281,37 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .gal-pp { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .gal-pp--lg { grid-template-columns: 1fr; }
 .gal-cross { position: relative; width: 120px; aspect-ratio: 1; background: var(--surface-2); border-radius: 6px; }
+
+/* map */
+.map-page { position: fixed; inset: 0; overflow: hidden; background: #8fcad8; }
+.map-canvas { position: absolute; inset: 0; background: #8fcad8; }
+.map-canvas.leaflet-container { font: inherit; background: #8fcad8; }
+.map-title { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 500; display: flex; flex-direction: column; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / .25); pointer-events: none; }
+.map-title-name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.1; }
+.map-title-name::first-letter { color: var(--crimson-hi); }
+.map-title-sub { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.map-here-btn { position: absolute; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 500; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--crimson-hi); font-size: 1.5rem; line-height: 1; box-shadow: 0 4px 16px rgb(0 0 0 / .3); cursor: pointer; }
+
+.map-pin-wrap { background: none; border: 0; }
+.map-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.map-pin-dot { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--crimson); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .35); order: 2; }
+.map-pin-label { order: 3; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #2a1d1d; font-size: .78rem; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
+.map-pin.is-selected .map-pin-dot { width: 30px; height: 30px; background: var(--crimson-hi); }
+.map-pin.is-selected .map-pin-label { background: var(--crimson); color: #fff; }
+.map-here { order: 1; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 3px 10px 3px 6px; border-radius: 999px; background: #1a73e8; color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
+.map-here-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: map-pulse 1.6s ease-out infinite; }
+@keyframes map-pulse { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / .8); } 100% { box-shadow: 0 0 0 10px rgb(255 255 255 / 0); } }
+
+.map-sheet { --sheet-y: 100%; position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; height: 88vh; height: 88dvh; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); transform: translateY(var(--sheet-y)); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.map-sheet.is-open { --sheet-y: calc(100% - 132px - env(safe-area-inset-bottom)); }
+.map-sheet.is-open.is-expanded { --sheet-y: 0px; }
+.map-sheet-grip { flex: none; display: flex; justify-content: center; padding: 10px 0 8px; cursor: grab; touch-action: none; }
+.map-sheet-grip span { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+.map-sheet-body { flex: 1; overflow-y: auto; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+.map-sheet:not(.is-expanded) .map-sheet-body { overflow: hidden; }
+.map-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; cursor: pointer; }
+.map-sheet-head h2 { margin: 0 0 2px; }
+.map-sheet-here { color: #6ea8ff; font-weight: 600; }
+.map-sheet-x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.map-sheet-art { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 16px 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .85rem; overflow: hidden; }
+.map-sheet-art img { width: 100%; height: 100%; object-fit: cover; }

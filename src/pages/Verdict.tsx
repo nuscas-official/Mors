@@ -64,9 +64,7 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
         {revealed && (
           <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
             {/* Never say whether the vote was right: the group reads it from the curse marks. */}
-            {players.some((p) => p.died_cause === 'chorus' && p.died_round === g.round)
-              ? `${accused.name} is cast out. No living guest remains, and the whole group now walks as spirits.`
-              : `${accused.name} is cast out and joins the dead.`}
+            {accused.name} is cast out and joins the dead.
           </p>
         )}
       </>

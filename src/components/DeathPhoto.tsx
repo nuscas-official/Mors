@@ -10,8 +10,8 @@ export const toMarker = (p: Player): StageMarker => ({ id: p.id, name: p.name, x
  */
 export function shownAlive(g: Group, p: Player, nightRevealed = false) {
   if (p.alive || p.died_round !== g.round) return p.alive;
-  if (g.stage === 'night') return !nightRevealed && (p.died_cause === 'night' || p.died_cause === 'chorus');
-  if (g.stage === 'verdict') return p.died_cause === 'vote' || p.died_cause === 'chorus';
+  if (g.stage === 'night') return !nightRevealed && p.died_cause === 'night';
+  if (g.stage === 'verdict') return p.died_cause === 'vote';
   return false;
 }
 

@@ -128,11 +128,6 @@ function NextStep({ bundle, reload }: GroupPageProps) {
           <div className="ic-callout">
             Tell the room IC: this group carries <b>{g.curse_marks}</b> curse mark{g.curse_marks === 1 ? '' : 's'}.
           </div>
-          {g.chorus && (
-            <p className="muted">
-              This group is the chorus: every player is a spirit and attends as an observer. No answers, no votes.
-            </p>
-          )}
           <RoomPoints bundle={bundle} reload={reload} />
           <hr />
           <p className="muted">When the group is back in the Hotel Lobby:</p>

@@ -62,10 +62,10 @@ export function Night({ bundle, reload }: GroupPageProps) {
         </>
       ) : (
         <div className="later" style={textDelay}>
-          <NightNews victims={victims} chorus={night.chorus_triggered} />
+          <NightNews victims={victims} />
           <ErrorLine error={error} />
           <button className="btn btn-primary btn-block" onClick={proceed} disabled={busy}>
-            {g.chorus ? 'Continue' : 'Begin the vote'}
+            Begin the vote
           </button>
         </div>
       )}

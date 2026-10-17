@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { configured } from './lib/supabase';
 import { keyFor } from './lib/device';
@@ -21,6 +21,9 @@ import { Manage } from './pages/Manage';
 import { Finale } from './pages/Finale';
 import { Exco } from './pages/Exco';
 import { Gallery } from './pages/Gallery';
+
+// Leaflet only loads for the map.
+const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
 
 export interface GroupPageProps {
   bundle: GroupBundle;
@@ -86,6 +89,7 @@ export function App() {
           <Route path="/admin" element={<Exco />} />
           <Route path="/admin/gallery" element={<Gallery />} />
           <Route path="/exco" element={<Navigate to="/admin" replace />} />
+          <Route path="/map" element={<Suspense fallback={<Loading />}><MapPage /></Suspense>} />
           {groupRoutes.map(([path, Page]) => (
             <Route key={path} path={`/g/:id/${path}`} element={<Page />} />
           ))}

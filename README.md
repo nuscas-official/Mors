@@ -68,7 +68,7 @@ phones. The home page no longer lists groups. It shows only the groups this devi
 | Self-votes | Allowed. |
 | Curse-mark scoring | Default is −5 points per mark on each room's raw score, using the marks carried *into* that room. EXCO can switch to a percentage. |
 | Wrong accusations | An accused player who is not one of the Dead is still eliminated, becomes a spirit, and adds one curse mark. |
-| Chorus | When no living guest outside the Dead remains after a night or a wrong accusation, everyone becomes a spirit and later votes are skipped. |
+| No guests left | Nights only take guests outside the Dead. Once none remain, the surviving Dead stay alive, later nights take nobody, and votes carry on while at least 2 players live. |
 | Access control | Group Leader screens need the group's Group Leader key (the creating phone) or the EXCO passcode. Votes need the player's phone token or the Group Leader key. Group and roster tables are still readable with the anon key, so anyone with devtools could list join codes. Fine for a closed event; add Supabase Auth before a wider rollout. |
 | Joining | New names only join in the lobby. After start, a phone can only claim a roster name that has no phone linked. Names match case-insensitively. |
 | Lost Group Leader phone | Open the group from the admin dashboard. There's no way to move the Group Leader key to a new phone yet. |

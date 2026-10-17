@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1000" width="1700" height="1000">
+  <!-- Placeholder traced from the hand sketch. Swap for the Canva export at the same pixel size, or update MAP_SIZE in src/lib/places.ts. -->
+  <defs>
+    <pattern id="blocks" width="46" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
+      <rect width="46" height="34" fill="#f6ead9"/>
+      <rect x="5" y="5" width="36" height="24" rx="3" fill="#f1d7c2"/>
+    </pattern>
+    <pattern id="blocks-dense" width="30" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(6)">
+      <rect width="30" height="24" fill="#f6ead9"/>
+      <rect x="4" y="4" width="22" height="16" rx="2" fill="#ecc8b0"/>
+    </pattern>
+    <radialGradient id="hill" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#eba476"/>
+      <stop offset=".6" stop-color="#f2c29c"/>
+      <stop offset="1" stop-color="#f6ead9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" x2="1">
+      <stop offset="0" stop-color="#bfe3ea"/>
+      <stop offset=".35" stop-color="#8fcad8"/>
+      <stop offset="1" stop-color="#5fa8bf"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sea + land -->
+  <rect width="1700" height="1000" fill="url(#sea)"/>
+  <path d="M0 0 H1520 C1490 60 1545 110 1512 170 C1480 230 1540 280 1515 340 C1490 400 1545 450 1508 520
+           C1478 580 1535 640 1510 700 C1488 760 1540 820 1512 880 C1492 930 1520 970 1505 1000 H0 Z" fill="url(#blocks)"/>
+  <!-- surf line -->
+  <path d="M1520 0 C1490 60 1545 110 1512 170 C1480 230 1540 280 1515 340 C1490 400 1545 450 1508 520
+           C1478 580 1535 640 1510 700 C1488 760 1540 820 1512 880 C1492 930 1520 970 1505 1000"
+        fill="none" stroke="#fff" stroke-width="7" stroke-opacity=".7"/>
+
+  <!-- main roads -->
+  <g fill="none" stroke="#fffaf2" stroke-linecap="round">
+    <path d="M0 520 C300 500 600 540 1500 500" stroke-width="16"/>
+    <path d="M90 0 C120 300 60 600 120 1000" stroke-width="12"/>
+    <path d="M470 0 C450 300 520 650 470 1000" stroke-width="12"/>
+    <path d="M0 300 C400 330 700 260 1500 300" stroke-width="10"/>
+    <path d="M0 760 C400 740 800 790 1500 760" stroke-width="10"/>
+    <path d="M1100 0 C1080 350 1140 700 1100 1000" stroke-width="10"/>
+  </g>
+
+  <!-- theatre hill -->
+  <ellipse cx="225" cy="205" rx="250" ry="120" transform="rotate(-30 225 205)" fill="url(#hill)"/>
+  <ellipse cx="225" cy="205" rx="185" ry="82" transform="rotate(-30 225 205)" fill="none" stroke="#d98c5f" stroke-width="2" stroke-dasharray="6 6"/>
+  <ellipse cx="225" cy="205" rx="120" ry="48" transform="rotate(-30 225 205)" fill="none" stroke="#d98c5f" stroke-width="2" stroke-dasharray="6 6"/>
+  <g fill="#8fbf7a">
+    <circle cx="120" cy="300" r="16"/><circle cx="142" cy="312" r="12"/>
+    <circle cx="330" cy="120" r="15"/><circle cx="350" cy="134" r="11"/>
+    <circle cx="80" cy="200" r="13"/>
+  </g>
+
+  <!-- promenade district (dense old quarter between the railway and the shore) -->
+  <path d="M630 185 L650 170 L660 120 L700 105 L720 30 L780 25 L820 30 L860 20 L920 25 L995 15 L1060 30 L1065 120 L1100 140
+           L1100 210 L1110 300 L1130 320 L1135 420 L1150 495 L1100 520 L1120 560 L1090 600 L1060 660 L1050 700 L990 735
+           L930 735 L900 700 L870 690 L860 650 L825 640 L790 680 L760 690 L740 650 L715 610 L690 560 L700 470 L660 430
+           L640 385 L620 300 L615 255 Z"
+        fill="url(#blocks-dense)" stroke="#e3a988" stroke-width="3"/>
+  <g fill="#f3a9b5">
+    <circle cx="1000" cy="250" r="9"/><circle cx="1050" cy="420" r="9"/><circle cx="980" cy="600" r="9"/>
+    <circle cx="1070" cy="330" r="7"/><circle cx="960" cy="470" r="7"/>
+  </g>
+
+  <!-- seafront walk -->
+  <path d="M1480 40 C1455 120 1500 200 1478 280 C1458 360 1500 440 1472 520 C1448 600 1495 680 1475 760 C1458 840 1490 920 1470 1000"
+        fill="none" stroke="#e8c79c" stroke-width="10" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <g fill="#8fbf7a">
+    <circle cx="1455" cy="150" r="10"/><circle cx="1450" cy="390" r="10"/><circle cx="1445" cy="640" r="10"/><circle cx="1450" cy="880" r="10"/>
+  </g>
+
+  <!-- railway -->
+  <path d="M811 0 C835 120 822 300 816 420 C808 560 800 700 826 860 C836 930 790 970 770 1000"
+        fill="none" stroke="#5d5a66" stroke-width="7"/>
+  <path d="M811 0 C835 120 822 300 816 420 C808 560 800 700 826 860 C836 930 790 970 770 1000"
+        fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 14"/>
+
+  <!-- landmark footprints -->
+  <!-- casino -->
+  <path d="M90 840 L130 790 L175 800 L250 760 L360 720 L470 705 L520 755 L500 800 L420 860 L330 930 L300 975 L210 990 L120 960 L95 900 Z"
+        fill="#f0c6d4" stroke="#c97a96" stroke-width="3"/>
+  <circle cx="378" cy="775" r="20" fill="#fff" stroke="#c97a96" stroke-width="3"/>
+  <path d="M378 755 V795 M358 775 H398 M364 761 L392 789 M392 761 L364 789" stroke="#c97a96" stroke-width="2"/>
+  <!-- hotel -->
+  <circle cx="143" cy="437" r="46" fill="#fff4dc" stroke="#c9a15d" stroke-width="4"/>
+  <rect x="118" y="415" width="50" height="40" rx="3" fill="#e6c38a"/>
+  <path d="M112 418 L143 398 L174 418 Z" fill="#c9a15d"/>
+  <!-- theatre -->
+  <path d="M190 225 V190 C190 165 260 165 260 190 V225 Z" fill="#fff4dc" stroke="#b98060" stroke-width="3"/>
+  <!-- police -->
+  <rect x="625" y="760" width="52" height="44" rx="4" fill="#dbe6f3" stroke="#6f8fb5" stroke-width="3"/>
+  <!-- museum + library -->
+  <rect x="1212" y="715" width="58" height="48" rx="3" fill="#e9e1f4" stroke="#8d79b5" stroke-width="3"/>
+  <path d="M1206 718 L1241 696 L1276 718 Z" fill="#8d79b5"/>
+  <rect x="1318" y="612" width="56" height="48" rx="3" fill="#e9e1f4" stroke="#8d79b5" stroke-width="3"/>
+  <path d="M1222 740 L1340 640" stroke="#fffaf2" stroke-width="8" stroke-linecap="round"/>
+</svg>

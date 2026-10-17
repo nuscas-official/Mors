@@ -25,7 +25,7 @@ After each of the 4 room activities, the group returns to the Hotel Lobby for th
 2. Mors computes eliminations = number of the living Dead in the group, then randomly selects that many players from the group's living, pool of guests outside the Dead (one of the Dead is never targeted by their own presence).
 3. For each eliminated player, Mors overlays a cross-out graphic on their pre-marked face in the group photo and reveals it to the group (Genshin-style face crossed out).
 4. Eliminated players are flagged "spirit form" in the roster from this point on.
-5. Fallback: if the entire group is eliminated before Night 4, Mors flags the group as "chorus" — all remaining players become spirits who continue attending rooms as observers (can't submit answers or vote) through to the finale.
+5. If no living guest outside the Dead remains, the surviving Dead stay alive and later nights take nobody.
 
 ## Voting system
 

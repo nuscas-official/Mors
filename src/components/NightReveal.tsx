@@ -9,13 +9,10 @@ export function isRevealed(n: Night | undefined) {
   return !!n?.revealed_at && Date.parse(n.revealed_at) >= Date.parse(n.created_at);
 }
 
-/** Tonight's night, who it took (victims plus any chorus), and who was already dead. */
+/** Tonight's night, who it took, and who was already dead. */
 export function nightDeaths({ group: g, players, nights }: GroupBundle) {
   const night = nights.find((n) => n.round === g.round);
   const takenIds = new Set(night?.victim_ids);
-  if (night?.chorus_triggered) {
-    for (const p of players) if (p.died_cause === 'chorus' && p.died_round === g.round) takenIds.add(p.id);
-  }
   return {
     night,
     victims: players.filter((p) => night?.victim_ids.includes(p.id)),
@@ -28,7 +25,7 @@ export function nightDeaths({ group: g, players, nights }: GroupBundle) {
 export const afterCrosses = (n: number) => 0.6 + n * 1.3 + 0.3;
 
 /** The announcement read out once the crosses have been drawn. */
-export function NightNews({ victims, chorus }: { victims: { name: string }[]; chorus: boolean }) {
+export function NightNews({ victims }: { victims: { name: string }[] }) {
   return (
     <>
       <p className="big-line">
@@ -36,10 +33,7 @@ export function NightNews({ victims, chorus }: { victims: { name: string }[]; ch
           ? 'The night passes quietly. You wake up, ready for the next day.'
           : `${listNames(victims)} ${victims.length > 1 ? 'were' : 'was'} found dead in the morning...`}
       </p>
-      {chorus && (
-        <p className="big-line">No living guest remains. The whole group now walks as spirits.</p>
-      )}
-      {victims.length > 0 && !chorus && (
+      {victims.length > 0 && (
         <p className="muted">As part of the dead, they may watch, but not vote.</p>
       )}
     </>
@@ -112,7 +106,7 @@ export function NightLightbox({ bundle }: { bundle: GroupBundle }) {
         <h1>Night {g.round}</h1>
         <PhotoStage group={g} crossed={earlier.map(toMarker)} animate={tonight.map(toMarker)} />
         <div className="later" style={{ '--d': `${afterCrosses(tonight.length)}s` } as CSSProperties}>
-          <NightNews victims={victims} chorus={night.chorus_triggered} />
+          <NightNews victims={victims} />
           {g.round === 1 ? (
             <button className="btn btn-primary btn-block" onClick={() => setExplaining(true)}>Continue</button>
           ) : (

@@ -173,7 +173,6 @@ function OwnPassport({ group: g, me, token, nightRevealed }: { group: Group; me:
     <div className="me">
       <ErrorLine error={error} />
       {faded && <Passport group={g} player={{ ...me, alive }} faded={faded.has(me.id)} large />}
-      <p className="muted">{alive ? 'Part of the group' : 'Part of the dead'}</p>
     </div>
   );
 }

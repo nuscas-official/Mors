@@ -93,7 +93,7 @@ export const api = {
   logRoomPoints: (g: string, round: number, raw: number, marks?: number) =>
     rpc<void>('log_room_points', { p_group: g, p_key: k(g), p_round: round, p_raw: raw, p_marks: marks ?? null }),
   resolveNight: (g: string) =>
-    rpc<{ victims: string[]; chorus: boolean }>('resolve_night', { p_group: g, p_key: k(g) }),
+    rpc<{ victims: string[] }>('resolve_night', { p_group: g, p_key: k(g) }),
   revealNight: (g: string) => rpc<void>('reveal_night', { p_group: g, p_key: k(g) }),
   beginVote: (g: string) => rpc<Stage>('begin_vote', { p_group: g, p_key: k(g) }),
   /** `token` is the player's phone token; omit it to vote on the Group Leader's device. */

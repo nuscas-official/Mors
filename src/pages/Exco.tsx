@@ -107,7 +107,7 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
       <p className="muted">
         Code <b>{g.code}</b> · {players.filter((p) => p.linked).length}/{players.length} on phones ·{' '}
         {players.filter((p) => p.alive).length}/{players.length} living · {g.curse_marks} marks ·{' '}
-        {totalPoints(scores, settings)} pts{g.chorus ? ' · chorus' : ''}
+        {totalPoints(scores, settings)} pts
       </p>
       <div className="btn-row">
         <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as Group Leader</Link>
