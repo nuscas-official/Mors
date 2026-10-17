@@ -64,7 +64,7 @@ phones. The home page no longer lists groups. It shows only the groups this devi
 |---|---|
 | Count of the Dead | 1 for groups under 6 players, otherwise 1 or 2 at random. |
 | Passport tell | The passport photo of each of the Dead is desaturated (`.face--faded`). Every group uses the same rule. |
-| Vote ties | No one is accused. The group carries on as if the guess were wrong. |
+| Vote ties | No one is accused or eliminated, and curse marks are unchanged. The group moves on. |
 | Self-votes | Allowed. |
 | Curse-mark scoring | Default is −5 points per mark on each room's raw score, using the marks carried *into* that room. EXCO can switch to a percentage. |
 | Wrong accusations | An accused player who is not one of the Dead is still eliminated, becomes a spirit, and adds one curse mark. |

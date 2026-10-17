@@ -330,3 +330,10 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .map-edit-panel textarea { resize: vertical; }
 .map-edit-art { display: block; width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin: 4px 0 8px; }
 @media (min-width: 900px) { .map-edit-panel { left: auto; right: 16px; bottom: 16px; width: 380px; border-radius: 12px; border-bottom: 1px solid var(--line); } }
+
+/* player's current location, linking to the map */
+.where-now { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid #1a73e8; border-radius: 8px; background: var(--surface); text-decoration: none; }
+.where-now small { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.where-now strong { display: block; font-family: var(--serif); font-weight: normal; font-size: 1.15rem; }
+.where-now__map { flex: none; color: var(--muted); font-size: .88rem; font-weight: 600; }
+.where-now:active { background: var(--surface-2); }

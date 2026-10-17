@@ -11,6 +11,7 @@ import { Face } from '../components/Face';
 import { VotePicker } from '../components/VotePicker';
 import { isRevealed, NightLightbox } from '../components/NightReveal';
 import { Passport } from '../components/Passport';
+import { locationName } from '../lib/places';
 import { ErrorLine, Loading } from '../components/ui';
 import { usePassportMarks } from './Passports';
 
@@ -68,7 +69,13 @@ function PlayFor({ seat }: { seat: Seat }) {
       )}
       <StageView bundle={data} me={me} seat={seat} />
       {/* The map works out where the group is from this phone's seat, so the link needs no state. */}
-      {!balloting && <Link className="btn btn-block mt" to="/map">City map</Link>}
+      <Link className="where-now" to="/map">
+        <span>
+          <small>You are at</small>
+          <strong>{locationName(g)}</strong>
+        </span>
+        <span className="where-now__map">City map ›</span>
+      </Link>
       <NightLightbox bundle={data} />
       <RejoinCode seat={seat} />
       <p className="hint ogl-link">

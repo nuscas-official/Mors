@@ -63,6 +63,13 @@ export function placesForGroup(g: Group): PlaceKey[] {
   return ['hotel'];
 }
 
+/** The name of where a group is right now, for showing without opening the map. */
+export function locationName(g: Group): string {
+  if (g.stage === 'finale') return 'Theatre';
+  if (g.stage === 'room') return roomName(g);
+  return 'Hotel Monad';
+}
+
 /** Read once per visit: markers rarely change, so the map holds no live connection for them. */
 export function useMapMarkers() {
   const [markers, setMarkers] = useState<MapMarker[]>(DEFAULT_MARKERS);

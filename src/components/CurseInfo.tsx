@@ -9,7 +9,7 @@ export function CurseExplanation() {
   return (
     <p>
       Each curse mark your group carries makes the trials ahead harder.
-      Accuse an innocent guest and the curse deepens. Unmask one of the Dead and it loosens.
+      Accuse an innocent guest and the curse deepens. Unmask one of the Revenants and it loosens.
     </p>
   );
 }
