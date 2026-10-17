@@ -24,6 +24,7 @@ import { Gallery } from './pages/Gallery';
 
 // Leaflet only loads for the map.
 const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
+const MapEditor = lazy(() => import('./pages/MapEditor').then((m) => ({ default: m.MapEditor })));
 
 export interface GroupPageProps {
   bundle: GroupBundle;
@@ -88,6 +89,7 @@ export function App() {
           <Route path="/play/*" element={<Navigate to="/play" replace />} />
           <Route path="/admin" element={<Exco />} />
           <Route path="/admin/gallery" element={<Gallery />} />
+          <Route path="/admin/map" element={<Suspense fallback={<Loading />}><MapEditor /></Suspense>} />
           <Route path="/exco" element={<Navigate to="/admin" replace />} />
           <Route path="/map" element={<Suspense fallback={<Loading />}><MapPage /></Suspense>} />
           {groupRoutes.map(([path, Page]) => (

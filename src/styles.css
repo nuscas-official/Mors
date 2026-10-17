@@ -283,22 +283,24 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .gal-cross { position: relative; width: 120px; aspect-ratio: 1; background: var(--surface-2); border-radius: 6px; }
 
 /* map */
-.map-page { position: fixed; inset: 0; overflow: hidden; background: #8fcad8; }
-.map-canvas { position: absolute; inset: 0; background: #8fcad8; }
-.map-canvas.leaflet-container { font: inherit; background: #8fcad8; }
+.map-page { position: fixed; inset: 0; overflow: hidden; background: #fff; }
+.map-canvas { position: absolute; inset: 0; background: #fff; }
+.map-canvas.leaflet-container { font: inherit; background: #fff; }
 .map-title { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 500; display: flex; flex-direction: column; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / .25); pointer-events: none; }
 .map-title-name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.1; }
 .map-title-name::first-letter { color: var(--crimson-hi); }
 .map-title-sub { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .map-here-btn { position: absolute; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 500; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--crimson-hi); font-size: 1.5rem; line-height: 1; box-shadow: 0 4px 16px rgb(0 0 0 / .3); cursor: pointer; }
 
-.map-pin-wrap { background: none; border: 0; }
-.map-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-.map-pin-dot { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--crimson); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .35); order: 2; }
-.map-pin-label { order: 3; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #2a1d1d; font-size: .78rem; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
-.map-pin.is-selected .map-pin-dot { width: 30px; height: 30px; background: var(--crimson-hi); }
-.map-pin.is-selected .map-pin-label { background: var(--crimson); color: #fff; }
-.map-here { order: 1; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 3px 10px 3px 6px; border-radius: 999px; background: #1a73e8; color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
+.map-wp-wrap { background: none; border: 0; }
+.map-wp { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.leaflet-container .leaflet-marker-pane img.map-wp-icon { display: block; width: 34px; height: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45)); transform-origin: 50% 100%; transition: transform .15s; -webkit-user-drag: none; user-select: none; }
+.leaflet-container .leaflet-marker-pane .map-wp.is-selected img.map-wp-icon { transform: scale(1.3); }
+.leaflet-container .leaflet-marker-pane .map-wp.is-extra img.map-wp-icon { width: 26px; opacity: .85; }
+.map-wp-label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; padding: 1px 8px; border-radius: 999px; background: #fff; color: #2a1d1d; font-size: .74rem; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
+.map-wp.is-selected .map-wp-label { background: var(--crimson); color: #fff; }
+.leaflet-marker-draggable .map-wp { cursor: grab; }
+.map-here { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 3px 10px 3px 6px; border-radius: 999px; background: #1a73e8; color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
 .map-here-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: map-pulse 1.6s ease-out infinite; }
 @keyframes map-pulse { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / .8); } 100% { box-shadow: 0 0 0 10px rgb(255 255 255 / 0); } }
 
@@ -315,3 +317,14 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .map-sheet-x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .map-sheet-art { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 16px 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .85rem; overflow: hidden; }
 .map-sheet-art img { width: 100%; height: 100%; object-fit: cover; }
+
+/* map editor (admin) */
+.map-edit-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 600; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: color-mix(in srgb, var(--surface) 92%, transparent); border-bottom: 1px solid var(--line); }
+.map-edit-title { flex: 1; font-family: var(--serif); }
+.map-edit-status { position: absolute; top: 64px; left: 12px; right: 12px; z-index: 600; display: flex; justify-content: center; pointer-events: none; font-size: .85rem; }
+.map-edit-status > span { padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.map-edit-status > .error { border-radius: 6px; color: var(--crimson-hi); }
+.map-edit-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; max-width: 480px; max-height: 70vh; margin: 0 auto; overflow-y: auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); }
+.map-edit-panel textarea { resize: vertical; }
+.map-edit-art { display: block; width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin: 4px 0 8px; }
+@media (min-width: 900px) { .map-edit-panel { left: auto; right: 16px; bottom: 16px; width: 380px; border-radius: 12px; border-bottom: 1px solid var(--line); } }

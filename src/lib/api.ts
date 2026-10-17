@@ -138,4 +138,16 @@ export const api = {
       p_flat: s.flat_per_mark,
       p_mult: s.mult_per_mark,
     }),
+  /** Creates a point of interest when `m.id` is null; returns the marker's id. */
+  excoSaveMarker: (pin: string, m: { id: string | null; name: string; blurb: string; image: string | null; x: number; y: number }) =>
+    rpc<string>('exco_save_marker', {
+      p_pin: pin,
+      p_id: m.id,
+      p_name: m.name,
+      p_blurb: m.blurb,
+      p_image: m.image ?? '',
+      p_x: Math.round(m.x),
+      p_y: Math.round(m.y),
+    }),
+  excoDeleteMarker: (pin: string, id: string) => rpc<void>('exco_delete_marker', { p_pin: pin, p_id: id }),
 };

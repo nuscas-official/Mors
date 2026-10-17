@@ -1,49 +1,82 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from './supabase';
 import type { Group } from './types';
 import { roomName } from './scoring';
 
-/** Pixel size of the base map image. Hotspot x/y below are in these pixels, origin top-left. */
-export const MAP_SIZE = { width: 1700, height: 1000 };
-export const MAP_IMAGE = `${import.meta.env.BASE_URL}map/monad-placeholder.svg`;
+/** Pixel size of the base map image. Marker x/y are in these pixels, origin top-left. */
+export const MAP_SIZE = { width: 4000, height: 2800 };
+export const MAP_IMAGE = `${import.meta.env.BASE_URL}map/monad-map-draft.png`;
+export const WAYPOINT_IMAGE = `${import.meta.env.BASE_URL}map/T_waypoint.webp`;
 
-export type PlaceId = 'hotel' | 'museum-library' | 'police' | 'casino' | 'promenade' | 'theatre';
+/** Locations the game sends groups to. "You are here" follows these, never a marker's name or position. */
+export type PlaceKey = 'hotel' | 'theatre' | 'museum' | 'library' | 'police' | 'casino' | 'promenade';
 
-export interface Place {
-  id: PlaceId;
+export interface MapMarker {
+  id: string;
+  /** The game location this marker stands for; null for extra points of interest. */
+  place: PlaceKey | null;
   name: string;
-  /** Short line under the name in the collapsed sheet. */
-  kind: string;
+  blurb: string;
+  /** Illustration for the sheet, e.g. "map/casino.webp"; null until the art is ready. */
+  image: string | null;
   x: number;
   y: number;
-  /** Illustration for the sheet; null until the art is ready. */
-  image: string | null;
-  blurb: string;
 }
 
-const LOREM =
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+/** Used until the map_markers table answers, or if it can't be reached. Mirrors the migration's seed rows. */
+export const DEFAULT_MARKERS: MapMarker[] = [
+  { place: 'hotel', name: 'Hotel Monad', x: 1620, y: 1600 },
+  { place: 'theatre', name: 'Theatre', x: 530, y: 630 },
+  { place: 'museum', name: 'Museum Archive', x: 3110, y: 1280 },
+  { place: 'library', name: 'Library', x: 3640, y: 1620 },
+  { place: 'police', name: 'Police Station', x: 2260, y: 2476 },
+  { place: 'casino', name: 'Casino', x: 770, y: 2320 },
+  { place: 'promenade', name: 'Promenade', x: 2975, y: 2060 },
+].map((m) => ({ ...m, id: m.place, place: m.place as PlaceKey, blurb: '', image: null }));
 
-export const PLACES: Place[] = [
-  { id: 'hotel', name: 'Hotel Monad', kind: 'Where every night ends', x: 143, y: 437, image: null, blurb: LOREM },
-  { id: 'theatre', name: 'Theatre', kind: 'On the hill', x: 225, y: 195, image: null, blurb: LOREM },
-  { id: 'casino', name: 'Casino', kind: 'Room', x: 300, y: 860, image: null, blurb: LOREM },
-  { id: 'police', name: 'Police Station', kind: 'Room', x: 651, y: 782, image: null, blurb: LOREM },
-  { id: 'promenade', name: 'Promenade', kind: 'Room', x: 900, y: 400, image: null, blurb: LOREM },
-  { id: 'museum-library', name: 'Museum & Library', kind: 'Room', x: 1293, y: 688, image: null, blurb: LOREM },
-];
+const KIND: Record<PlaceKey, string> = {
+  hotel: 'Where every night ends',
+  theatre: 'On the hill',
+  museum: 'Room',
+  library: 'Room',
+  police: 'Room',
+  casino: 'Room',
+  promenade: 'Room',
+};
+export const markerKind = (m: MapMarker) => (m.place ? KIND[m.place] : 'Point of interest');
 
-/** Room names the game has used, mapped to a place on the map. */
-const ROOM_PLACE: Record<string, PlaceId> = {
-  Library: 'museum-library',
-  Museum: 'museum-library',
-  'Museum / Library': 'museum-library',
-  'Police Station': 'police',
-  Casino: 'casino',
-  Promenade: 'promenade',
+/** Image paths are stored relative to the site root, like the rest of public/. */
+export const assetUrl = (path: string) => (/^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`);
+
+/** Room names the game has used, mapped to places on the map. Museum and Library share one room. */
+const ROOM_PLACES: Record<string, PlaceKey[]> = {
+  Library: ['museum', 'library'],
+  Museum: ['museum', 'library'],
+  'Museum / Library': ['museum', 'library'],
+  'Police Station': ['police'],
+  Casino: ['casino'],
+  Promenade: ['promenade'],
 };
 
 /** Where a group physically is right now: its room during play, the Theatre for the finale, otherwise the hotel. */
-export function placeForGroup(g: Group): PlaceId | null {
-  if (g.stage === 'finale') return 'theatre';
-  if (g.stage === 'room') return ROOM_PLACE[roomName(g)] ?? null;
-  return 'hotel';
+export function placesForGroup(g: Group): PlaceKey[] {
+  if (g.stage === 'finale') return ['theatre'];
+  if (g.stage === 'room') return ROOM_PLACES[roomName(g)] ?? [];
+  return ['hotel'];
+}
+
+/** Read once per visit: markers rarely change, so the map holds no live connection for them. */
+export function useMapMarkers() {
+  const [markers, setMarkers] = useState<MapMarker[]>(DEFAULT_MARKERS);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('map_markers').select('id, place, name, blurb, image, x, y').order('created_at');
+    if (error) return setError(error.message);
+    setError(null);
+    if (data?.length) setMarkers(data as MapMarker[]);
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  return { markers, setMarkers, error, reload: load };
 }
