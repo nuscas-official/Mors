@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type L from 'leaflet';
 import { seat as readSeat } from '../lib/device';
 import { useGroupBundle } from '../lib/hooks';
@@ -33,8 +33,11 @@ export function MapPage() {
       {seat && !override && <FollowGroup groupId={seat.groupId} onPlaces={setLive} />}
       <MonadMap markers={markers} here={here} selectedId={selected?.id ?? null} onPick={open} mapRef={mapRef} labels />
       <header className="map-title">
-        <span className="map-title-name">Monad</span>
-        <span className="map-title-sub">City map</span>
+        {seat && <Link className="map-back" to="/play" aria-label="Back to the game">‹</Link>}
+        <span>
+          <span className="map-title-name">Monad</span>
+          <span className="map-title-sub">City map</span>
+        </span>
       </header>
       {hereMarker && (
         <button

@@ -67,6 +67,8 @@ function PlayFor({ seat }: { seat: Seat }) {
         </>
       )}
       <StageView bundle={data} me={me} seat={seat} />
+      {/* The map works out where the group is from this phone's seat, so the link needs no state. */}
+      {!balloting && <Link className="btn btn-block mt" to="/map">City map</Link>}
       <NightLightbox bundle={data} />
       <RejoinCode seat={seat} />
       <p className="hint ogl-link">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
-import type { Group } from './types';
+import type { Group, RoomName } from './types';
 import { roomName } from './scoring';
 
 /** Pixel size of the base map image. Marker x/y are in these pixels, origin top-left. */
@@ -35,23 +35,21 @@ export const DEFAULT_MARKERS: MapMarker[] = [
 ].map((m) => ({ ...m, id: m.place, place: m.place as PlaceKey, blurb: '', image: null }));
 
 const KIND: Record<PlaceKey, string> = {
-  hotel: 'Where every night ends',
-  theatre: 'On the hill',
-  museum: 'Room',
-  library: 'Room',
-  police: 'Room',
-  casino: 'Room',
-  promenade: 'Room',
+  hotel: 'Your stay for the trip.',
+  theatre: 'The Grand Finale',
+  museum: 'Landmark of Monad',
+  library: 'Landmark of Monad',
+  police: 'Landmark of Monad',
+  casino: 'Landmark of Monad',
+  promenade: 'Landmark of Monad',
 };
 export const markerKind = (m: MapMarker) => (m.place ? KIND[m.place] : 'Point of interest');
 
 /** Image paths are stored relative to the site root, like the rest of public/. */
 export const assetUrl = (path: string) => (/^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`);
 
-/** Room names the game has used, mapped to places on the map. Museum and Library share one room. */
-const ROOM_PLACES: Record<string, PlaceKey[]> = {
-  Library: ['museum', 'library'],
-  Museum: ['museum', 'library'],
+/** Where each game room is on the map. Museum and Library are one room with two buildings, so both light up. */
+const ROOM_PLACES: Record<RoomName, PlaceKey[]> = {
   'Museum / Library': ['museum', 'library'],
   'Police Station': ['police'],
   Casino: ['casino'],
@@ -61,7 +59,7 @@ const ROOM_PLACES: Record<string, PlaceKey[]> = {
 /** Where a group physically is right now: its room during play, the Theatre for the finale, otherwise the hotel. */
 export function placesForGroup(g: Group): PlaceKey[] {
   if (g.stage === 'finale') return ['theatre'];
-  if (g.stage === 'room') return ROOM_PLACES[roomName(g)] ?? [];
+  if (g.stage === 'room') return ROOM_PLACES[roomName(g)];
   return ['hotel'];
 }
 

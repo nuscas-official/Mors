@@ -1,4 +1,4 @@
-import { ROOMS, type Group, type Player, type RoomScore, type Settings, type DeadTier } from './types';
+import { ROOMS, type RoomName, type Group, type Player, type RoomScore, type Settings, type DeadTier } from './types';
 
 // The curse-mark formula is still TBD with the activities team; EXCO can switch
 // between a flat deduction and a multiplier from the EXCO view.
@@ -22,7 +22,7 @@ export function groupTitle(g: Group): string {
 }
 
 /** The named room a group is in for a given round, following its circular order. */
-export function roomName(g: Group, round = g.round): string {
+export function roomName(g: Group, round = g.round): RoomName {
   return ROOMS[(((g.first_room ?? 0) + round - 1) % ROOMS.length + ROOMS.length) % ROOMS.length];
 }
 

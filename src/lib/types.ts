@@ -89,5 +89,10 @@ export interface GroupBundle {
 
 export const ROUNDS = 4;
 
-/** Every group visits these in this circular order, starting from its own first_room. */
-export const ROOMS = ['Library', 'Casino', 'Masquerade', 'Wedding Hall'] as const;
+/**
+ * Every group visits these in this circular order, starting from its own first_room.
+ * The database only stores that index, so names can change freely; each name needs
+ * a place on the city map (ROOM_PLACES in places.ts), which the compiler checks.
+ */
+export const ROOMS = ['Museum / Library', 'Police Station', 'Casino', 'Promenade'] as const;
+export type RoomName = (typeof ROOMS)[number];
