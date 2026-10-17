@@ -23,6 +23,7 @@ export function MonadMap({
   labels = false,
   editable = false,
   onMove,
+  flyInAfter,
 }: {
   markers: MapMarker[];
   here: PlaceKey[];
@@ -32,6 +33,8 @@ export function MonadMap({
   labels?: boolean;
   editable?: boolean;
   onMove?: (m: MapMarker, x: number, y: number) => void;
+  /** Open over the whole town, then glide in to "you are here" this many ms after mounting. */
+  flyInAfter?: number;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -44,6 +47,8 @@ export function MonadMap({
   const hereRef = useRef(here);
   hereRef.current = here;
   const centred = useRef(false);
+  const moved = useRef(false);
+  const mountedAt = useRef(0);
 
   /** Where "you are here" points, else the hotel. */
   const focus = () => {
@@ -76,16 +81,23 @@ export function MonadMap({
       return zoom;
     };
     const opening = () => toLatLng(focus() ?? { x: MAP_SIZE.width / 2, y: MAP_SIZE.height / 2 });
-    map.setView(opening(), fit());
-    centred.current = hereRef.current.length > 0;
+    mountedAt.current = performance.now();
+    moved.current = false;
+    if (flyInAfter === undefined) {
+      map.setView(opening(), fit());
+      centred.current = hereRef.current.length > 0;
+    } else {
+      // The whole town first; the effect below glides in once "you are here" is known.
+      map.setView(toLatLng({ x: MAP_SIZE.width / 2, y: MAP_SIZE.height / 2 }), fit());
+      centred.current = false;
+    }
     // Until someone touches the map, a resize or rotation re-fits the opening view.
-    let moved = false;
-    const touch = () => (moved = true);
+    const touch = () => (moved.current = true);
     el.current!.addEventListener('pointerdown', touch);
     el.current!.addEventListener('wheel', touch);
     map.on('resize', () => {
       const zoom = fit();
-      if (!moved) map.setView(opening(), zoom, { animate: false });
+      if (!moved.current) map.setView(opening(), zoom, { animate: false });
     });
     map.on('click', () => pick.current(null));
     layer.current = L.layerGroup().addTo(map);
@@ -98,15 +110,27 @@ export function MonadMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapRef]);
 
-  // A live location that arrives after the map opened: jump there once.
+  // Go to "you are here" once it's known: a glide in when flying in, otherwise a jump.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !here.length || centred.current) return;
     centred.current = true;
     const f = focus();
-    if (f) map.setView(toLatLng(f), map.getZoom(), { animate: false });
+    if (!f) return;
+    if (flyInAfter === undefined) return void map.setView(toLatLng(f), map.getZoom(), { animate: false });
+    const wait = Math.max(0, mountedAt.current + flyInAfter - performance.now());
+    let fired = false;
+    const t = window.setTimeout(() => {
+      fired = true;
+      if (moved.current) return; // they've started exploring; leave the view alone
+      map.flyTo(toLatLng(f), Math.min(map.getMinZoom() + 1, map.getMaxZoom()), { duration: 0.9 });
+    }, wait);
+    return () => {
+      window.clearTimeout(t);
+      if (!fired) centred.current = false; // cancelled before it ran (e.g. StrictMode): let it try again
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [here, mapRef]);
+  }, [here.join(','), mapRef]);
 
   // Few markers, rarely changed: redraw them all whenever anything about them changes.
   useEffect(() => {
@@ -135,7 +159,8 @@ export function MonadMap({
         })
         .addTo(group);
     }
-  }, [markers, here, selectedId, labels, editable, mapRef]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markers, here.join(','), selectedId, labels, editable, mapRef]);
 
   return <div ref={el} className="map-canvas" />;
 }

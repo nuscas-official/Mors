@@ -85,8 +85,8 @@ export function App() {
           <Route path="/join" element={<Join />} />
           <Route path="/join/:code" element={<Join />} />
           <Route path="/rejoin" element={<Rejoin />} />
-          <Route path="/play" element={<Play />} />
-          <Route path="/play/*" element={<Navigate to="/play" replace />} />
+          {/* One route for /play and /play/map, so the game screen stays mounted under the map. */}
+          <Route path="/play/*" element={<Play />} />
           <Route path="/admin" element={<Exco />} />
           <Route path="/admin/gallery" element={<Gallery />} />
           <Route path="/admin/map" element={<Suspense fallback={<Loading />}><MapEditor /></Suspense>} />

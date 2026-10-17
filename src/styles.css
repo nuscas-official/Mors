@@ -283,12 +283,12 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .gal-cross { position: relative; width: 120px; aspect-ratio: 1; background: var(--surface-2); border-radius: 6px; }
 
 /* map */
-.map-page { position: fixed; inset: 0; overflow: hidden; background: #fff; }
+.map-page { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #fff; text-align: left; }
 .map-canvas { position: absolute; inset: 0; background: #fff; }
 .map-canvas.leaflet-container { font: inherit; background: #fff; }
 .map-title { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 500; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / .25); pointer-events: none; }
 .map-title-name { display: block; font-family: var(--serif); font-size: 1.2rem; line-height: 1.1; }
-.map-back { pointer-events: auto; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; border-radius: 50%; color: var(--text); font-size: 1.6rem; line-height: 1; text-decoration: none; }
+.map-back { pointer-events: auto; border: 0; background: none; cursor: pointer; font-family: inherit; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; border-radius: 50%; color: var(--text); font-size: 1.6rem; line-height: 1; text-decoration: none; }
 .map-back:active { background: var(--surface-2); }
 .map-title-name::first-letter { color: var(--crimson-hi); }
 .map-title-sub { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
@@ -337,3 +337,5 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .where-now strong { display: block; font-family: var(--serif); font-weight: normal; font-size: 1.15rem; }
 .where-now__map { flex: none; color: var(--muted); font-size: .88rem; font-weight: 600; }
 .where-now:active { background: var(--surface-2); }
+.map-seam { position: fixed; z-index: 53; height: 2px; transform: scaleX(0); transform-origin: 50% 50%; border-radius: 1px; background: #8ab8ff; box-shadow: 0 0 8px 1px #1a73e8, 0 0 2px #fff; pointer-events: none; }
+.map-door { position: fixed; z-index: 52; overflow: hidden; pointer-events: none; text-align: left; }
