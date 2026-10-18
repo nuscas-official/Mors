@@ -33,7 +33,7 @@ export function MonadMap({
   labels?: boolean;
   editable?: boolean;
   onMove?: (m: MapMarker, x: number, y: number) => void;
-  /** Open over the whole town, then glide in to "you are here" this many ms after mounting. */
+  /** Open over the whole town, then glide over to "you are here" this many ms after mounting. */
   flyInAfter?: number;
 }) {
   const el = useRef<HTMLDivElement>(null);
@@ -87,7 +87,7 @@ export function MonadMap({
       map.setView(opening(), fit());
       centred.current = hereRef.current.length > 0;
     } else {
-      // The whole town first; the effect below glides in once "you are here" is known.
+      // The whole town first; the effect below glides over once "you are here" is known.
       map.setView(toLatLng({ x: MAP_SIZE.width / 2, y: MAP_SIZE.height / 2 }), fit());
       centred.current = false;
     }
@@ -110,7 +110,7 @@ export function MonadMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapRef]);
 
-  // Go to "you are here" once it's known: a glide in when flying in, otherwise a jump.
+  // Go to "you are here" once it's known, staying zoomed out: a glide when flying in, otherwise a jump.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !here.length || centred.current) return;
@@ -123,7 +123,7 @@ export function MonadMap({
     const t = window.setTimeout(() => {
       fired = true;
       if (moved.current) return; // they've started exploring; leave the view alone
-      map.flyTo(toLatLng(f), Math.min(map.getMinZoom() + 1, map.getMaxZoom()), { duration: 0.9 });
+      map.panTo(toLatLng(f), { animate: true, duration: 0.9 });
     }, wait);
     return () => {
       window.clearTimeout(t);
