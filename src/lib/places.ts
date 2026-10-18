@@ -3,9 +3,9 @@ import { supabase } from './supabase';
 import type { Group, RoomName } from './types';
 import { roomName } from './scoring';
 
-/** Pixel size of the base map image. Marker x/y are in these pixels, origin top-left. */
+/** Pixel size of the base map image (the art on its parchment, see scripts/parchment-map.py). Marker x/y are in these pixels, origin top-left. */
 export const MAP_SIZE = { width: 4000, height: 2800 };
-export const MAP_IMAGE = `${import.meta.env.BASE_URL}map/monad-map-draft.png`;
+export const MAP_IMAGE = `${import.meta.env.BASE_URL}map/map-of-monad.webp`;
 export const WAYPOINT_IMAGE = `${import.meta.env.BASE_URL}map/T_waypoint.webp`;
 
 /** Locations the game sends groups to. "You are here" follows these, never a marker's name or position. */

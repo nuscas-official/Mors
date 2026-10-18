@@ -4,3 +4,7 @@ dist
 .env.*.local
 supabase/.temp
 supabase/.branches
+
+# Parchment backgrounds from scripts/parchment-map.py, for designing the map in Canva
+parchment*.png
+parchment*.jpg
