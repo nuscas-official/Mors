@@ -25,13 +25,13 @@ export interface MapMarker {
 
 /** Used until the map_markers table answers, or if it can't be reached. Mirrors the migration's seed rows. */
 export const DEFAULT_MARKERS: MapMarker[] = [
-  { place: 'hotel', name: 'Hotel Monad', x: 1620, y: 1600 },
-  { place: 'theatre', name: 'Theatre', x: 530, y: 630 },
-  { place: 'museum', name: 'Museum Archive', x: 3110, y: 1280 },
-  { place: 'library', name: 'Library', x: 3640, y: 1620 },
-  { place: 'police', name: 'Police Station', x: 2260, y: 2476 },
-  { place: 'casino', name: 'Casino', x: 770, y: 2320 },
-  { place: 'promenade', name: 'Promenade', x: 2975, y: 2060 },
+  { place: 'hotel', name: 'The Baron (Hotel)', x: 1620, y: 1600 },
+  { place: 'theatre', name: 'La Stella Opera House', x: 530, y: 630 },
+  { place: 'museum', name: 'Level B1 - Archives ', x: 3110, y: 1280 },
+  { place: 'library', name: 'Sanbria Library for Higher Learning', x: 3640, y: 1620 },
+  { place: 'police', name: '3 Victor Street Police Station ', x: 2260, y: 2476 },
+  { place: 'casino', name: 'Spirits By the Bay', x: 770, y: 2320 },
+  { place: 'promenade', name: 'Bayfront Promenade', x: 2975, y: 2060 },
 ].map((m) => ({ ...m, id: m.place, place: m.place as PlaceKey, blurb: '', image: null }));
 
 const KIND: Record<PlaceKey, string> = {

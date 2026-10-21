@@ -1,5 +1,6 @@
 export type Stage = 'lobby' | 'room' | 'night' | 'vote' | 'verdict' | 'finale';
 export type DeathCause = 'night' | 'vote' | 'chorus' | 'override';
+export type FinalePhase = 'start' | 'revenants' | 'revenants_done' | 'charon' | 'charon_done';
 export type Outcome = 'correct' | 'incorrect' | 'tie' | 'skipped';
 
 export interface Group {
@@ -17,6 +18,9 @@ export interface Group {
   first_room: number;
   chorus: boolean;
   wolf_count: number | null;
+  finale_phase: FinalePhase;
+  /** Choices each player makes in the finale vote that is open (revenants named, or 1 location). */
+  finale_picks: number;
   created_at: string;
   updated_at: string;
 }
@@ -33,6 +37,8 @@ export interface Player {
   marker_y: number | null;
   linked: boolean;
   voted_round: number | null;
+  /** The finale phase this player last sealed a ballot in. */
+  finale_voted: FinalePhase | null;
 }
 
 export interface RoomScore {
@@ -57,6 +63,18 @@ export interface Verdict {
   round: number;
   outcome: Outcome;
   accused_id: string | null;
+}
+
+/** Filled in as each finale vote closes, so nothing here is readable before its reveal. */
+export interface FinaleResult {
+  group_id: string;
+  /** The group's final revenant submission. */
+  revenant_picks: string[] | null;
+  /** The real revenants. */
+  revenants: string[] | null;
+  /** Map marker the group chose as Charon's location. */
+  charon_pick: string | null;
+  charon_answer: string | null;
 }
 
 export interface DeadTier {
@@ -84,6 +102,7 @@ export interface GroupBundle {
   scores: RoomScore[];
   nights: Night[];
   verdicts: Verdict[];
+  finale: FinaleResult | null;
   settings: Settings;
 }
 

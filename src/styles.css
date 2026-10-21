@@ -320,6 +320,12 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .map-sheet-art { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 16px 0; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .85rem; overflow: hidden; }
 .map-sheet-art img { width: 100%; height: 100%; object-fit: cover; }
 
+/* charon location ballot */
+.charon-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; max-width: 560px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); }
+.charon-bar p { margin: 0; }
+.charon-bar small { display: block; color: var(--muted); }
+.charon-pick { margin: 16px 0; }
+
 /* map editor (admin) */
 .map-edit-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 600; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: color-mix(in srgb, var(--surface) 92%, transparent); border-bottom: 1px solid var(--line); }
 .map-edit-title { flex: 1; font-family: var(--serif); }

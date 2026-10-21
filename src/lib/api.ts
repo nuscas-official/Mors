@@ -16,15 +16,16 @@ async function select<T = any>(query: PromiseLike<{ data: unknown; error: { mess
 }
 
 export async function fetchGroupBundle(id: string): Promise<GroupBundle> {
-  const [group, players, scores, nights, verdicts, settings] = await Promise.all([
+  const [group, players, scores, nights, verdicts, finale, settings] = await Promise.all([
     select(supabase.from('groups').select('*').eq('id', id).single()),
     select(supabase.from('players').select('*').eq('group_id', id).order('seat')),
     select(supabase.from('room_scores').select('*').eq('group_id', id).order('round')),
     select(supabase.from('nights').select('*').eq('group_id', id).order('round')),
     select(supabase.from('verdicts').select('*').eq('group_id', id).order('round')),
+    select(supabase.from('finale_results').select('*').eq('group_id', id).maybeSingle()),
     select(supabase.from('settings').select('*').single()),
   ]);
-  return { group, players, scores, nights, verdicts, settings } as GroupBundle;
+  return { group, players, scores, nights, verdicts, finale, settings } as GroupBundle;
 }
 
 /** Every group, or just the given ones. */
@@ -45,6 +46,7 @@ export async function fetchAllBundles(ids?: string[]): Promise<GroupBundle[]> {
     scores: (ss as GroupBundle['scores']).filter((s) => s.group_id === group.id),
     nights: [],
     verdicts: [],
+    finale: null,
     settings: settings as Settings,
   }));
 }
@@ -111,6 +113,14 @@ export const api = {
   finaleSummary: (g: string) =>
     rpc<{ werewolves_at_large: number }>('finale_summary', { p_group: g, p_key: k(g) }),
 
+  beginRevenantVote: (g: string) => rpc<void>('begin_revenant_vote', { p_group: g, p_key: k(g) }),
+  closeRevenantVote: (g: string) => rpc<void>('close_revenant_vote', { p_group: g, p_key: k(g) }),
+  beginCharonVote: (g: string) => rpc<void>('begin_charon_vote', { p_group: g, p_key: k(g) }),
+  closeCharonVote: (g: string) => rpc<void>('close_charon_vote', { p_group: g, p_key: k(g) }),
+  /** `targets` are player ids (revenants) or one map marker id (Charon). `token` as in castVote. */
+  castFinaleVote: (g: string, voter: string, targets: string[], token?: string) =>
+    rpc<void>('cast_finale_vote', { p_group: g, p_voter: voter, p_targets: targets, p_token: token ?? k(g) }),
+
   renameGroup: (g: string, number: number, name: string) =>
     rpc<void>('rename_group', { p_group: g, p_key: k(g), p_number: number, p_name: name }),
   renamePlayer: (g: string, p: string, name: string) =>
@@ -139,6 +149,8 @@ export const api = {
       p_mult: s.mult_per_mark,
     }),
   /** Creates a point of interest when `m.id` is null; returns the marker's id. */
+  excoCharon: (pin: string) => rpc<string | null>('exco_charon', { p_pin: pin }),
+  excoSetCharon: (pin: string, marker: string | null) => rpc<void>('exco_set_charon', { p_pin: pin, p_marker: marker }),
   excoSaveMarker: (pin: string, m: { id: string | null; name: string; blurb: string; image: string | null; x: number; y: number }) =>
     rpc<string>('exco_save_marker', {
       p_pin: pin,

@@ -349,7 +349,7 @@ function mockGroup(photo: Photo, markerSize: number): Group {
   return {
     id: 'gallery', number: 7, name: 'Gallery', code: 'K7QX',
     photo_path: photo.url, photo_aspect: photo.aspect, marker_size: markerSize,
-    round: 2, stage: 'night', curse_marks: 3, first_room: 0, chorus: false, wolf_count: null,
+    round: 2, stage: 'night', curse_marks: 3, first_room: 0, chorus: false, wolf_count: null, finale_phase: 'start', finale_picks: 0,
     created_at: '', updated_at: '',
   };
 }
@@ -358,6 +358,6 @@ function mockPlayer(i: number, m: { x: number; y: number }): Player {
   return {
     id: `gallery-${i}`, group_id: 'gallery', seat: i, name: NAMES[i % NAMES.length]!,
     alive: true, died_round: null, died_cause: null, marker_x: m.x, marker_y: m.y,
-    linked: true, voted_round: null,
+    linked: true, voted_round: null, finale_voted: null,
   };
 }

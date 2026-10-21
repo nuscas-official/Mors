@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { excoPin, saveExcoPin } from '../lib/device';
 import { useAction, useAllGroups } from '../lib/hooks';
 import { groupTitle, stageLabel, totalPoints, deadCountFor } from '../lib/scoring';
 import type { GroupBundle, Settings, DeadTier } from '../lib/types';
+import { useMapMarkers } from '../lib/places';
 import { Back, ErrorLine, HoldButton } from '../components/ui';
 
 /**
@@ -77,6 +78,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
           </section>
           {data[0] && <DeadTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
           <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
+          <CharonForm pin={pin} />
         </>
       )}
     </>
@@ -232,6 +234,31 @@ function DeadTiersForm({ pin, tiers, reload }: { pin: string; tiers: DeadTier[];
         <ErrorLine error={error} />
         <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save rules for the Dead'}</button>
       </form>
+    </section>
+  );
+}
+
+/** Where Charon really is, for the finale's location vote. Only game locations are allowed. */
+function CharonForm({ pin }: { pin: string }) {
+  const { markers } = useMapMarkers();
+  const [marker, setMarker] = useState('');
+  const { busy, error, run } = useAction();
+  useEffect(() => {
+    api.excoCharon(pin).then((id) => setMarker(id ?? '')).catch(() => {});
+  }, [pin]);
+  const save = async (id: string) => {
+    setMarker(id);
+    await run(() => api.excoSetCharon(pin, id || null));
+  };
+  return (
+    <section className="card">
+      <h3>Charon’s location</h3>
+      <p className="muted">The answer to the finale’s location vote. Set it before any group opens that vote.</p>
+      <select value={marker} disabled={busy} onChange={(e) => save(e.target.value)}>
+        <option value="">Not set</option>
+        {markers.filter((m) => m.place).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+      </select>
+      <ErrorLine error={error} />
     </section>
   );
 }

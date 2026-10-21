@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 import { api, fetchAllBundles, fetchGroupBundle } from './api';
 import type { GroupBundle } from './types';
 
-const GROUP_TABLES = ['players', 'room_scores', 'nights', 'verdicts'] as const;
+const GROUP_TABLES = ['players', 'room_scores', 'nights', 'verdicts', 'finale_results'] as const;
 
 /** Loads a value and re-loads it whenever any watched table changes (debounced). */
 function useLive<T>(load: () => Promise<T>, channelName: string, subscribe: (ch: ReturnType<typeof supabase.channel>, onChange: () => void) => void) {

@@ -8,6 +8,8 @@ import { ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types'
 import { DeathPhoto, shownAlive } from '../components/DeathPhoto';
 import { CurseStat } from '../components/CurseInfo';
 import { Face } from '../components/Face';
+import { FinaleBallot, finaleTurnout } from '../components/FinaleBallot';
+import { FinaleResults } from '../components/FinaleResults';
 import { VotePicker } from '../components/VotePicker';
 import { isRevealed, NightLightbox } from '../components/NightReveal';
 import { Passport } from '../components/Passport';
@@ -118,8 +120,35 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
     case 'verdict':
       return <p className="big-line">The votes are counted.</p>;
     case 'finale':
-      return <p className="big-line">It is the day of The Grand Finale.</p>;
+      return <FinaleView bundle={bundle} me={me} seat={seat} />;
   }
+}
+
+function FinaleView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: Seat }) {
+  const { group: g } = bundle;
+  const voting = g.finale_phase === 'revenants' || g.finale_phase === 'charon';
+  let main;
+  if (g.finale_phase === 'start') {
+    main = <p className="big-line">It is the day of The Grand Finale.</p>;
+  } else if (voting && me.finale_voted === g.finale_phase) {
+    const { sealed, total } = finaleTurnout(bundle);
+    main = (
+      <>
+        <p className="big-line">Your vote is sealed.</p>
+        <p className="muted">{sealed} of {total} votes are in.</p>
+      </>
+    );
+  } else if (voting) {
+    main = <FinaleBallot bundle={bundle} onSeal={(targets) => api.castFinaleVote(g.id, me.id, targets, seat.token)} />;
+  } else {
+    main = <p className="big-line">{g.finale_phase === 'charon_done' ? 'The truth is out.' : 'The revenants are revealed.'}</p>;
+  }
+  return (
+    <>
+      {main}
+      <FinaleResults bundle={bundle} />
+    </>
+  );
 }
 
 function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: Seat }) {
