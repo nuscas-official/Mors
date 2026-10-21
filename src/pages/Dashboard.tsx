@@ -8,6 +8,7 @@ import { ROOMS, ROUNDS, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
+import { WhereNow } from '../components/WhereNow';
 
 export function Dashboard({ bundle, reload }: GroupPageProps) {
   const { group: g, players, scores, settings } = bundle;
@@ -32,6 +33,8 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
       {g.stage !== 'lobby' && <DeathPhoto group={g} players={players} />}
 
       <NextStep bundle={bundle} reload={reload} />
+
+      <WhereNow group={g} base={`/g/${g.id}`} />
 
       {g.stage !== 'lobby' && <section>
         <h2>Roster</h2>

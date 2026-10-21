@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react';
-import { Link, Navigate, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { saveSeat, seat as readSeat, type Seat } from '../lib/device';
 import { useAction, useGroupBundle } from '../lib/hooks';
@@ -11,11 +11,7 @@ import { Face } from '../components/Face';
 import { VotePicker } from '../components/VotePicker';
 import { isRevealed, NightLightbox } from '../components/NightReveal';
 import { Passport } from '../components/Passport';
-import { locationName, placesForGroup, type PlaceKey } from '../lib/places';
-
-const loadMap = () => import('./MapPage');
-// Leaflet only loads for the map.
-const CityMap = lazy(() => loadMap().then((m) => ({ default: m.CityMap })));
+import { WhereNow } from '../components/WhereNow';
 import { ErrorLine, Loading } from '../components/ui';
 import { usePassportMarks } from './Passports';
 
@@ -39,12 +35,6 @@ export function Play() {
 function PlayFor({ seat }: { seat: Seat }) {
   const nav = useNavigate();
   const { data, error } = useGroupBundle(seat.groupId);
-  const mapOpen = !!useMatch('/play/map');
-  const card = useRef<HTMLAnchorElement>(null);
-  // Fetch the map's code early, so tapping the card opens it without a wait.
-  useEffect(() => {
-    void loadMap();
-  }, []);
 
   const leave = () => {
     if (!confirm('Leave this group on this phone? You can rejoin with the code if your Group Leader unlinks you.')) return;
@@ -80,15 +70,7 @@ function PlayFor({ seat }: { seat: Seat }) {
         </>
       )}
       <StageView bundle={data} me={me} seat={seat} />
-      {/* The map works out where the group is from this phone's seat, so the link needs no state. */}
-      <Link className="where-now" to="/play/map" ref={card}>
-        <span>
-          <small>You are at</small>
-          <strong>{locationName(g)}</strong>
-        </span>
-        <span className="where-now__map">City map ›</span>
-      </Link>
-      <MapOverlay open={mapOpen} here={placesForGroup(g)} origin={card} />
+      <WhereNow group={g} base="/play" />
       <NightLightbox bundle={data} />
       <RejoinCode seat={seat} />
       <p className="hint ogl-link">
@@ -226,39 +208,5 @@ function Gone() {
         <Link className="btn btn-primary" to="/join" onClick={() => saveSeat(null)}>Join with a code</Link>
       </div>
     </div>
-  );
-}
-
-/**
- * The city map over the game screen: it grows out of the "You are at" card and shrinks
- * back into it. It has its own URL (/play/map), so the phone's back button closes it.
- */
-function MapOverlay({ open, here, origin }: { open: boolean; here: PlaceKey[]; origin: RefObject<HTMLAnchorElement | null> }) {
-  const nav = useNavigate();
-  const { key } = useLocation();
-  const [shown, setShown] = useState(open);
-  const [closing, setClosing] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setShown(true);
-      setClosing(false);
-    } else setClosing(true);
-  }, [open]);
-  if (!shown) return null;
-  // Back through history when we came from the game screen; a fresh visit has nowhere to go back to.
-  const back = () => (key !== 'default' ? nav(-1) : nav('/play', { replace: true }));
-  return (
-    <Suspense fallback={null}>
-      <CityMap
-        here={here}
-        onBack={back}
-        origin={() => origin.current}
-        closing={closing}
-        onClosed={() => {
-          setShown(false);
-          setClosing(false);
-        }}
-      />
-    </Suspense>
   );
 }

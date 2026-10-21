@@ -73,6 +73,8 @@ const routes: [string, ComponentType<GroupPageProps>][] = [
   ['finale', Finale],
 ];
 const groupRoutes = routes.map(([path, Page]) => [path, withGroup(Page)] as const);
+// The map opens over the dashboard: the same page component on both routes keeps the dashboard mounted under it.
+const GroupDashboard = groupRoutes[0][1];
 
 export function App() {
   if (!configured) return <SetupNeeded />;
@@ -95,6 +97,7 @@ export function App() {
           {groupRoutes.map(([path, Page]) => (
             <Route key={path} path={`/g/:id/${path}`} element={<Page />} />
           ))}
+          <Route path="/g/:id/map" element={<GroupDashboard />} />
         </Routes>
       </main>
     </HashRouter>
