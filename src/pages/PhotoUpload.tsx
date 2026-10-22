@@ -42,7 +42,7 @@ export function PhotoUpload({ bundle, reload }: GroupPageProps) {
 
   return (
     <>
-      <Back to={`/g/${g.id}`}>{gronoupTitle(g)}</Back>
+      <Back to={`/g/${g.id}`}>{groupTitle(g)}</Back>
       <h1>Group photo</h1>
       <p className="muted">
         Take one photo of the whole group, faces clearly visible. This becomes the photo that gets crossed out each
