@@ -87,6 +87,7 @@ export const api = {
   removePlayer: (g: string, p: string) => rpc<void>('remove_player', { p_group: g, p_key: k(g), p_player: p }),
   unlinkPlayer: (g: string, p: string) => rpc<void>('unlink_player', { p_group: g, p_key: k(g), p_player: p }),
   startGame: (g: string) => rpc<void>('start_game', { p_group: g, p_key: k(g) }),
+  startActTwo: (g: string) => rpc<void>('start_act_two', { p_group: g, p_key: k(g) }),
 
   setPhoto: (g: string, path: string, aspect: number) =>
     rpc<void>('set_photo', { p_group: g, p_key: k(g), p_path: path, p_aspect: aspect }),
@@ -104,6 +105,7 @@ export const api = {
   closeVote: (g: string) =>
     rpc<{ outcome: Outcome; accused: string | null }>('close_vote', { p_group: g, p_key: k(g) }),
   skipVote: (g: string) => rpc<void>('skip_vote', { p_group: g, p_key: k(g) }),
+  revealVerdict: (g: string) => rpc<void>('reveal_verdict', { p_group: g, p_key: k(g) }),
   voteTally: (g: string, round: number) =>
     rpc<{ suspect_id: string; votes: number }[]>('vote_tally', { p_group: g, p_key: k(g), p_round: round }),
   advanceRound: (g: string) => rpc<Stage>('advance_round', { p_group: g, p_key: k(g) }),
@@ -130,7 +132,7 @@ export const api = {
   setFirstRoom: (g: string, room: number) =>
     rpc<void>('set_first_room', { p_group: g, p_key: k(g), p_room: room }),
   adjustCurse: (g: string, delta: number) => rpc<void>('adjust_curse', { p_group: g, p_key: k(g), p_delta: delta }),
-  setStage: (g: string, round: number, stage: 'room' | 'finale') =>
+  setStage: (g: string, round: number, stage: 'hotel' | 'room' | 'finale') =>
     rpc<void>('set_stage', { p_group: g, p_key: k(g), p_round: round, p_stage: stage }),
 
   excoVerify: (pin: string) => rpc<boolean>('exco_verify', { p_pin: pin }),
@@ -162,4 +164,6 @@ export const api = {
       p_y: Math.round(m.y),
     }),
   excoDeleteMarker: (pin: string, id: string) => rpc<void>('exco_delete_marker', { p_pin: pin, p_id: id }),
+  excoSaveRoute: (pin: string, place: string, points: [number, number][]) =>
+    rpc<void>('exco_save_route', { p_pin: pin, p_place: place, p_points: points }),
 };

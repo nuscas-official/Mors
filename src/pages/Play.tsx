@@ -12,8 +12,10 @@ import { FinaleBallot, finaleTurnout } from '../components/FinaleBallot';
 import { FinaleResults } from '../components/FinaleResults';
 import { VotePicker } from '../components/VotePicker';
 import { isRevealed, NightLightbox } from '../components/NightReveal';
+import { currentVerdict, VerdictBody, VerdictLightbox } from '../components/VerdictReveal';
 import { Passport } from '../components/Passport';
 import { WhereNow } from '../components/WhereNow';
+import { JourneyWatch } from '../components/Journey';
 import { ErrorLine, Loading } from '../components/ui';
 import { usePassportMarks } from './Passports';
 
@@ -53,11 +55,15 @@ function PlayFor({ seat }: { seat: Seat }) {
   if (!me) return <Gone />;
 
   const { group: g } = data;
-  const nightRevealed = g.stage === 'night' && isRevealed(data.nights.find((n) => n.round === g.round));
+  // Whether the current night or verdict has been revealed by the Group Leader.
+  const revealed = g.stage === 'night'
+    ? isRevealed(data.nights.find((n) => n.round === g.round))
+    : g.stage === 'verdict' && currentVerdict(data).revealed;
   // The ballot has its own darkened photo, so the plain one steps aside.
   const balloting = g.stage === 'vote' && me.alive && me.voted_round !== g.round;
   return (
     <div className="show">
+      <JourneyWatch group={g} />
       <p className="chip">{groupTitle(g)}</p>
       {g.stage === 'lobby' ? (
         <div className="me">
@@ -66,14 +72,15 @@ function PlayFor({ seat }: { seat: Seat }) {
         </div>
       ) : (
         <>
-          <GroupStats bundle={data} nightRevealed={nightRevealed} />
-          {!balloting && <DeathPhoto group={g} players={data.players} nightRevealed={nightRevealed} />}
-          <OwnPassport group={g} me={me} token={seat.token} nightRevealed={nightRevealed} />
+          <GroupStats bundle={data} revealed={revealed} />
+          {!balloting && <DeathPhoto group={g} players={data.players} revealed={revealed} />}
+          <OwnPassport group={g} me={me} token={seat.token} revealed={revealed} />
         </>
       )}
       <StageView bundle={data} me={me} seat={seat} />
       <WhereNow group={g} base="/play" />
       <NightLightbox bundle={data} />
+      <VerdictLightbox bundle={data} />
       <RejoinCode seat={seat} />
       <p className="hint ogl-link">
         <button className="linkish" onClick={leave}>Leave group</button>
@@ -88,8 +95,15 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
     case 'lobby':
       return (
         <>
-          <p className="big-line">You’re checked in at Hotel Monad. Waiting for your Tour Guide to begin.</p>
+          <p className="big-line">You’re on your way to Monad. Waiting for your Tour Guide to lock in the group.</p>
           <p className="muted">{players.length} guest{players.length === 1 ? '' : 's'}: {players.map((p) => p.name).join(', ')}</p>
+        </>
+      );
+    case 'hotel':
+      return (
+        <>
+          <p className="big-line">Welcome to Hotel Monad.</p>
+          <p className="muted">Settle in with your group. Your Tour Guide will lead you out into the city soon.</p>
         </>
       );
     case 'room':
@@ -117,8 +131,11 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
         );
       }
       return <Ballot bundle={bundle} me={me} seat={seat} />;
-    case 'verdict':
-      return <p className="big-line">The votes are counted.</p>;
+    case 'verdict': {
+      const { verdict, revealed } = currentVerdict(bundle);
+      if (!verdict || !revealed) return <p className="big-line">The votes are counted. Your Tour Guide will reveal the verdict.</p>;
+      return <VerdictBody group={g} players={players} verdict={verdict} revealed />;
+    }
     case 'finale':
       return <FinaleView bundle={bundle} me={me} seat={seat} />;
   }
@@ -178,11 +195,11 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
 }
 
 /** The same headline numbers the Group Leader's dashboard shows, without spoiling unrevealed deaths. */
-function GroupStats({ bundle, nightRevealed }: { bundle: GroupBundle; nightRevealed: boolean }) {
+function GroupStats({ bundle, revealed }: { bundle: GroupBundle; revealed: boolean }) {
   const { group: g, players, scores, settings } = bundle;
-  const living = players.filter((p) => shownAlive(g, p, nightRevealed)).length;
+  const living = players.filter((p) => shownAlive(g, p, revealed)).length;
   // Until Night 1 is revealed, the deaths and the curse are still a surprise.
-  const beforeFirstNight = g.round === 1 && (g.stage === 'room' || (g.stage === 'night' && !nightRevealed));
+  const beforeFirstNight = g.stage === 'hotel' || (g.round === 1 && (g.stage === 'room' || (g.stage === 'night' && !revealed)));
   if (beforeFirstNight) {
     return (
       <div className="stats stats--one">
@@ -199,9 +216,9 @@ function GroupStats({ bundle, nightRevealed }: { bundle: GroupBundle; nightRevea
   );
 }
 
-function OwnPassport({ group: g, me, token, nightRevealed }: { group: Group; me: Player; token: string; nightRevealed: boolean }) {
+function OwnPassport({ group: g, me, token, revealed }: { group: Group; me: Player; token: string; revealed: boolean }) {
   const { faded, error } = usePassportMarks(g.id, token);
-  const alive = shownAlive(g, me, nightRevealed);
+  const alive = shownAlive(g, me, revealed);
   return (
     <div className="me">
       <ErrorLine error={error} />

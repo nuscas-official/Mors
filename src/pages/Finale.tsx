@@ -49,7 +49,7 @@ export function Finale({ bundle, reload }: GroupPageProps) {
         <div className="stat"><b>{living}/{players.length}</b><span>Living</span></div>
       </div>
       <div className="stats">
-        <div className="stat"><b>{caught}</b><span>Dead caught</span></div>
+        <div className="stat"><b>{caught}</b><span>Revenant Caught</span></div>
         <div className="stat stat--curse"><b>{atLarge ?? '–'}</b><span>Still at large</span></div>
       </div>
 

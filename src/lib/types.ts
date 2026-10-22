@@ -1,4 +1,4 @@
-export type Stage = 'lobby' | 'room' | 'night' | 'vote' | 'verdict' | 'finale';
+export type Stage = 'lobby' | 'hotel' | 'room' | 'night' | 'vote' | 'verdict' | 'finale';
 export type DeathCause = 'night' | 'vote' | 'chorus' | 'override';
 export type FinalePhase = 'start' | 'revenants' | 'revenants_done' | 'charon' | 'charon_done';
 export type Outcome = 'correct' | 'incorrect' | 'tie' | 'skipped';
@@ -63,6 +63,9 @@ export interface Verdict {
   round: number;
   outcome: Outcome;
   accused_id: string | null;
+  created_at: string;
+  /** When the Group Leader tapped Reveal. Stale once older than created_at (a re-closed vote). */
+  revealed_at: string | null;
 }
 
 /** Filled in as each finale vote closes, so nothing here is readable before its reveal. */

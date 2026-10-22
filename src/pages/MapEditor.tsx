@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type L from 'leaflet';
 import { api } from '../lib/api';
@@ -7,6 +7,7 @@ import { useAction } from '../lib/hooks';
 import { assetUrl, markerKind, useMapMarkers, type MapMarker } from '../lib/places';
 import { fromLatLng, MonadMap } from '../components/MonadMap';
 import { Back, ErrorLine } from '../components/ui';
+import { RouteEditor } from '../components/RouteEditor';
 
 /**
  * EXCO's marker editor for the public map. Drag a waypoint to move it (saved on drop),
@@ -24,10 +25,22 @@ export function MapEditor() {
       </>
     );
   }
-  return <Editor pin={pin} />;
+  return <ModeSwitch pin={pin} />;
 }
 
-function Editor({ pin }: { pin: string }) {
+/** Markers and routes share the page; one is edited at a time, so taps on the map mean one thing. */
+function ModeSwitch({ pin }: { pin: string }) {
+  const [mode, setMode] = useState<'markers' | 'routes'>('markers');
+  const toggle = (
+    <div className="seg" role="tablist">
+      <button role="tab" aria-selected={mode === 'markers'} className={mode === 'markers' ? 'is-on' : ''} onClick={() => setMode('markers')}>Markers</button>
+      <button role="tab" aria-selected={mode === 'routes'} className={mode === 'routes' ? 'is-on' : ''} onClick={() => setMode('routes')}>Routes</button>
+    </div>
+  );
+  return mode === 'markers' ? <Editor pin={pin} toggle={toggle} /> : <RouteEditor pin={pin} toggle={toggle} />;
+}
+
+function Editor({ pin, toggle }: { pin: string; toggle: ReactNode }) {
   const { markers, setMarkers, error: loadError, reload } = useMapMarkers();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -82,7 +95,8 @@ function Editor({ pin }: { pin: string }) {
       />
       <header className="map-edit-bar">
         <Link className="btn btn-ghost btn-sm" to="/admin">← Admin</Link>
-        <span className="map-edit-title">Map markers</span>
+        {toggle}
+        <span className="map-edit-title" />
         <button className="btn btn-sm btn-primary" onClick={add} disabled={busy}>+ Add marker</button>
       </header>
       <div className="map-edit-status" aria-live="polite">

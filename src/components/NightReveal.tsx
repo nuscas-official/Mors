@@ -4,8 +4,8 @@ import { shownAlive, toMarker } from './DeathPhoto';
 import { CurseExplanation } from './CurseInfo';
 import { PhotoStage } from './PhotoStage';
 
-/** Whether the Group Leader has tapped Reveal on this night (and not re-resolved it since). */
-export function isRevealed(n: Night | undefined) {
+/** Whether the Group Leader has tapped Reveal on this night or verdict (and not re-resolved it since). */
+export function isRevealed(n: { revealed_at: string | null; created_at: string } | undefined) {
   return !!n?.revealed_at && Date.parse(n.revealed_at) >= Date.parse(n.created_at);
 }
 

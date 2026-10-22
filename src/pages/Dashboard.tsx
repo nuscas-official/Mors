@@ -4,7 +4,10 @@ import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction, useRejoinCodes } from '../lib/hooks';
 import { adjustedPoints, formulaLabel, groupTitle, phaseLabel, roomName, totalPoints } from '../lib/scoring';
-import { ROOMS, ROUNDS, type GroupBundle, type Player } from '../lib/types';
+import { ROOMS, ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types';
+import { ACTS } from '../lib/journey';
+import { isRevealed } from '../components/NightReveal';
+import { currentVerdict } from '../components/VerdictReveal';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
@@ -20,7 +23,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
       <Back to="/">Home</Back>
       <h1>{groupTitle(g)}</h1>
       <div className="room-now">
-        <p className="room-now__room">Room {g.round} of {ROUNDS} · {roomName(g)}</p>
+        <p className="room-now__room">{whereLine(g)}</p>
         <p className="room-now__phase">{phaseLabel(g, players)}</p>
       </div>
 
@@ -30,7 +33,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
         <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
       </div>
 
-      {g.stage !== 'lobby' && <DeathPhoto group={g} players={players} />}
+      {g.stage !== 'lobby' && <DeathPhoto group={g} players={players} revealed={stageRevealed(bundle)} />}
 
       <NextStep bundle={bundle} reload={reload} />
 
@@ -61,6 +64,20 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
       </section>
     </>
   );
+}
+
+/** Whether the current night or verdict has been revealed, so the photo shows its deaths. */
+function stageRevealed(bundle: GroupBundle) {
+  const { group: g } = bundle;
+  if (g.stage === 'night') return isRevealed(bundle.nights.find((n) => n.round === g.round));
+  return g.stage === 'verdict' && currentVerdict(bundle).revealed;
+}
+
+function whereLine(g: Group) {
+  if (g.stage === 'lobby') return 'Check-in · before Act I';
+  if (g.stage === 'hotel') return `${ACTS[1].numeral} · ${ACTS[1].title}`;
+  if (g.stage === 'finale') return `${ACTS[3].numeral} · ${ACTS[3].title}`;
+  return `${ACTS[2].numeral} · Room ${g.round} of ${ROUNDS} · ${roomName(g)}`;
 }
 
 /** The Group Leader's own rejoin code, for a crashed app or a swapped device. */
@@ -97,8 +114,9 @@ function NextStep({ bundle, reload }: GroupPageProps) {
   if (!g.photo_path) {
     return (
       <div className="card card--action">
-        <h3>Take the group photo</h3>
+        <h3>{g.stage === 'hotel' ? 'Act I · ' : ''}Take the group photo</h3>
         <p className="muted">Everyone in frame, faces visible. You’ll mark each face once afterwards.</p>
+        {g.stage === 'hotel' && <p className="hint">Act II can’t start until the photo is up and every face is marked.</p>}
         <Link className="btn btn-primary btn-block" to="photo">Upload group photo</Link>
       </div>
     );
@@ -107,7 +125,7 @@ function NextStep({ bundle, reload }: GroupPageProps) {
   if (unplaced) {
     return (
       <div className="card card--action">
-        <h3>Mark each face</h3>
+        <h3>{g.stage === 'hotel' ? 'Act I · ' : ''}Mark each face</h3>
         <p className="muted">{unplaced} player{unplaced === 1 ? '' : 's'} still need a face marker.</p>
         <Link className="btn btn-primary btn-block" to="calibrate">Place face markers</Link>
       </div>
@@ -123,7 +141,24 @@ function NextStep({ bundle, reload }: GroupPageProps) {
     }
   };
 
+  const startActTwo = async () => {
+    if (!confirm(`Start Act II? The group heads out to room 1, ${roomName(g, 1)}.`)) return;
+    if (await run(async () => (await api.startActTwo(g.id), true))) await reload();
+  };
+
   switch (g.stage) {
+    case 'hotel':
+      return (
+        <div className="card card--action">
+          <h3>Act I · Hotel Monad</h3>
+          <p className="muted">The photo is up and every face is marked. When the group is ready to head out:</p>
+          <p className="hint">First stop: {roomName(g, 1)}</p>
+          <ErrorLine error={error} />
+          <button className="btn btn-primary btn-block" onClick={startActTwo} disabled={busy}>
+            Start Act II
+          </button>
+        </div>
+      );
     case 'room':
       return (
         <div className="card card--action">
@@ -147,7 +182,7 @@ function NextStep({ bundle, reload }: GroupPageProps) {
     case 'verdict':
       return <Continue title={`Verdict ${g.round}`} to="verdict" label="Show the verdict" />;
     case 'finale':
-      return <Continue title="All four nights are done" to="finale" label="Finale handoff" />;
+      return <Continue title={`${ACTS[3].numeral} · ${ACTS[3].title}`} to="finale" label="Finale handoff" />;
   }
 }
 
@@ -220,7 +255,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
     if (n < 4 || n > 16) return setError(`You need 4–16 players to start (have ${n}).`);
     const unlinked = players.filter((p) => !p.linked).length;
     const note = unlinked ? ` ${unlinked} without a phone will vote on this device.` : '';
-    if (!confirm(`Start with these ${n} players? Nobody can join after this.${note}`)) return;
+    if (!confirm(`Lock in these ${n} players and begin Act I? Nobody can join on their own after this.${note}`)) return;
     await act(() => api.startGame(g.id));
   };
 
@@ -263,7 +298,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
       </p>
       <ErrorLine error={error ?? (codesError && `Rejoin codes: ${codesError}`)} />
       <button className="btn btn-primary btn-block" onClick={start} disabled={busy}>
-        Start with {n} player{n === 1 ? '' : 's'}
+        Lock in {n} player{n === 1 ? '' : 's'} · begin Act I
       </button>
     </div>
   );

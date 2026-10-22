@@ -61,7 +61,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
         <Back to="/">Home</Back>
         <div className="btn-row">
           <Link className="btn btn-ghost btn-sm" to="/admin/gallery">Design gallery</Link>
-          <Link className="btn btn-ghost btn-sm" to="/admin/map">Map markers</Link>
+          <Link className="btn btn-ghost btn-sm" to="/admin/map">Map &amp; routes</Link>
           <button className="btn btn-ghost btn-sm" onClick={onLock}>Lock</button>
         </div>
       </div>

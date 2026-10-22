@@ -74,8 +74,11 @@ export function locationName(g: Group): string {
 export function useMapMarkers() {
   const [markers, setMarkers] = useState<MapMarker[]>(DEFAULT_MARKERS);
   const [error, setError] = useState<string | null>(null);
+  /** True once the table has answered (or failed to), so `markers` is as good as it gets. */
+  const [ready, setReady] = useState(false);
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('map_markers').select('id, place, name, blurb, image, x, y').order('created_at');
+    setReady(true);
     if (error) return setError(error.message);
     setError(null);
     if (data?.length) setMarkers(data as MapMarker[]);
@@ -83,5 +86,5 @@ export function useMapMarkers() {
   useEffect(() => {
     load();
   }, [load]);
-  return { markers, setMarkers, error, reload: load };
+  return { markers, setMarkers, error, ready, reload: load };
 }

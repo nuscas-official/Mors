@@ -345,3 +345,50 @@ th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: u
 .where-now:active { background: var(--surface-2); }
 .map-seam { position: fixed; z-index: 53; height: 2px; transform: scaleX(0); transform-origin: 50% 50%; border-radius: 1px; background: #8ab8ff; box-shadow: 0 0 8px 1px #1a73e8, 0 0 2px #fff; pointer-events: none; }
 .map-door { position: fixed; z-index: 52; overflow: hidden; pointer-events: none; text-align: left; }
+
+/* act title cards: a region-title moment between the acts */
+.act-card { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(ellipse at 50% 50%, rgb(20 12 12 / .82), rgb(5 2 2 / .96) 70%); cursor: pointer; animation: fade .6s both; transition: opacity .5s; }
+.act-card.is-leaving { opacity: 0; }
+.act-card__inner { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 720px; }
+.act-card.is-loading .act-card__inner { visibility: hidden; }
+.act-card__rule { flex: 1 0 24px; height: 1px; background: linear-gradient(var(--dir, 90deg), transparent, var(--bone)); transform: scaleX(0); animation: act-rule 1.4s .5s cubic-bezier(.2, .8, .2, 1) forwards; }
+.act-card__rule--l { transform-origin: 100% 50%; }
+.act-card__rule--r { --dir: 270deg; transform-origin: 0 50%; }
+.act-card__art { display: block; flex: 0 1 auto; min-width: 0; max-width: min(72vw, 520px); max-height: 40vh; height: auto; animation: act-title 1.8s .3s cubic-bezier(.2, .8, .2, 1) both; }
+.act-card__text { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--bone); animation: act-title 1.8s .3s cubic-bezier(.2, .8, .2, 1) both; }
+.act-card__text small { font-size: .8rem; letter-spacing: .4em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.act-card__text strong { font-family: var(--serif); font-weight: normal; font-size: clamp(1.5rem, 7vw, 2.6rem); line-height: 1.25; letter-spacing: .06em; text-wrap: balance; text-shadow: 0 0 24px rgb(217 207 196 / .35); }
+.act-card__skip { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; animation: appear 1s 2.5s forwards; }
+@keyframes act-rule { to { transform: scaleX(1); } }
+@keyframes appear { to { opacity: 1; } }
+@keyframes act-title { from { opacity: 0; filter: blur(8px); transform: scale(1.06); letter-spacing: .2em; } }
+
+/* travel trail along the city roads */
+.trip { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: var(--bg); cursor: pointer; animation: fade .5s both; transition: opacity .5s; }
+.trip.is-leaving { opacity: 0; }
+.trip__map { display: block; width: 100%; height: 100%; transition: opacity .5s; animation: trip-drift 9s ease-out both; }
+.trip.is-loading .trip__map { opacity: 0; }
+.trip__dots { stroke: var(--crimson); }
+.trip__halo { stroke: rgb(255 248 235 / .85); }
+.trip__start { fill: var(--bone); stroke: var(--crimson); }
+.trip__traveller-dot { fill: #fff; stroke: var(--crimson); }
+.trip__traveller-glow { fill: rgb(163 33 43 / .25); animation: map-glow 1.2s ease-in-out infinite alternate; }
+.trip__traveller.is-arrived { opacity: 0; transition: opacity .4s; }
+.trip__pin { opacity: .55; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .3s; }
+.trip__pin.is-arrived { opacity: 1; animation: trip-land .5s cubic-bezier(.3, 1.6, .5, 1); }
+.trip__label { position: absolute; left: 50%; top: calc(20px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; max-width: calc(100vw - 32px); padding: 10px 20px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / .3); text-align: center; animation: fade .6s .3s both; }
+.trip__label small { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.trip__label strong { font-family: var(--serif); font-weight: normal; font-size: 1.15rem; }
+.trip .act-card__skip { color: var(--text); text-shadow: 0 1px 4px rgb(0 0 0 / .8); }
+@keyframes trip-drift { from { transform: scale(1.08); } }
+@keyframes trip-land { from { transform: translateY(-30%) scale(.8); } }
+@keyframes map-glow { to { transform: scale(1.5); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+  .trip__map, .act-card__art, .act-card__text, .act-card__rule { animation-duration: .01s; animation-delay: 0s; }
+}
+
+/* route editor */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg > button { min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.seg > button.is-on { background: var(--surface-2); color: var(--text); }
+.route-dot { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--crimson); border: 2px solid #fff; color: #fff; font: 600 .7rem/1 var(--sans); box-shadow: 0 2px 6px rgb(0 0 0 / .4); cursor: grab; }

@@ -29,6 +29,7 @@ export function roomName(g: Group, round = g.round): RoomName {
 /** What the group is doing right now within its current room. */
 export function phaseLabel(g: Group, players?: Player[]): string {
   if (g.stage === 'lobby') return 'Check-in';
+  if (g.stage === 'hotel') return 'Act 1 · Hotel Monad';
   if (!g.photo_path || players?.some((p) => p.marker_x == null)) return 'Setup';
   switch (g.stage) {
     case 'room': return 'Day · before resolving the night';
@@ -41,6 +42,7 @@ export function phaseLabel(g: Group, players?: Player[]): string {
 
 export function stageLabel(g: Group, players?: Player[]): string {
   if (g.stage === 'lobby') return 'Lobby';
+  if (g.stage === 'hotel') return 'Act 1';
   if (!g.photo_path || players?.some((p) => p.marker_x == null)) return 'Setup';
   switch (g.stage) {
     case 'room': return `Room ${g.round}`;

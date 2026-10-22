@@ -30,7 +30,7 @@ export function Manage({ bundle, reload }: GroupPageProps) {
     act(() => api.renameGroup(g.id, Number(f.get('number')), String(f.get('name') ?? '')));
   };
 
-  const canEditRoster = g.stage === 'room';
+  const canEditRoster = g.stage === 'hotel' || g.stage === 'room';
 
   const addPlayer = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,9 +44,13 @@ export function Manage({ bundle, reload }: GroupPageProps) {
   const jump = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = String(new FormData(e.currentTarget).get('to'));
-    const label = v === 'finale' ? 'the finale' : `room ${v}`;
+    const label = v === 'finale' ? 'the finale' : v === 'hotel' ? 'Act 1 at the hotel' : `room ${v}`;
     if (!confirm(`Jump this group to ${label}? Any night or vote in progress is abandoned.`)) return;
-    act(() => (v === 'finale' ? api.setStage(g.id, g.round, 'finale') : api.setStage(g.id, Number(v), 'room')));
+    act(() =>
+      v === 'finale' ? api.setStage(g.id, g.round, 'finale')
+      : v === 'hotel' ? api.setStage(g.id, 1, 'hotel')
+      : api.setStage(g.id, Number(v), 'room'),
+    );
   };
 
   return (
@@ -130,11 +134,12 @@ export function Manage({ bundle, reload }: GroupPageProps) {
 
       <section className="card">
         <h3>Stage</h3>
-        <p className="muted">Currently: {g.stage === 'finale' ? 'finale' : `round ${g.round}, ${g.stage}`}</p>
+        <p className="muted">Currently: {g.stage === 'finale' ? 'finale' : g.stage === 'hotel' ? 'Act 1, at the hotel' : `round ${g.round}, ${g.stage}`}</p>
         <form className="inline" onSubmit={jump}>
           <label>
             Jump to
-            <select name="to" defaultValue={String(g.round)}>
+            <select name="to" defaultValue={g.stage === 'hotel' ? 'hotel' : String(g.round)}>
+              <option value="hotel">Act 1 · Hotel Monad</option>
               {Array.from({ length: ROUNDS }, (_, i) => <option key={i} value={i + 1}>Room {i + 1} · {roomName(g, i + 1)}</option>)}
               <option value="finale">Finale</option>
             </select>

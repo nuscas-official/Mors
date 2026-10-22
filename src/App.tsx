@@ -5,6 +5,7 @@ import { keyFor } from './lib/device';
 import { useGroupBundle } from './lib/hooks';
 import type { GroupBundle } from './lib/types';
 import { Back, Loading } from './components/ui';
+import { JourneyHost, JourneyWatch } from './components/Journey';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
 import { Join } from './pages/Join';
@@ -42,7 +43,12 @@ function withGroup(Page: ComponentType<GroupPageProps>) {
 function GroupLoader({ id, Page }: { id: string; Page: ComponentType<GroupPageProps> }) {
   const { data, error, reload } = useGroupBundle(id);
   if (!data || data.group.id !== id) return <Loading error={error} />;
-  return <Page bundle={data} reload={reload} />;
+  return (
+    <>
+      <JourneyWatch group={data.group} />
+      <Page bundle={data} reload={reload} />
+    </>
+  );
 }
 
 /** Group Leader screens only open on the device that created the group, or for EXCO. */
@@ -99,6 +105,7 @@ export function App() {
           ))}
           <Route path="/g/:id/map" element={<GroupDashboard />} />
         </Routes>
+        <JourneyHost />
       </main>
     </HashRouter>
   );

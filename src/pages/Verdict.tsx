@@ -4,17 +4,16 @@ import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { DeathPhoto } from '../components/DeathPhoto';
-import { Face } from '../components/Face';
-import { CrossSvg } from '../components/PhotoStage';
+import { currentVerdict, VerdictBody } from '../components/VerdictReveal';
 import { Back, ErrorLine } from '../components/ui';
 
 export function Verdict({ bundle, reload }: GroupPageProps) {
-  const { group: g, players, verdicts } = bundle;
+  const { group: g, players } = bundle;
   const nav = useNavigate();
-  const [revealed, setRevealed] = useState(false);
+  // Stored on the server, so players' phones reveal in step with this screen.
+  const { verdict, revealed } = currentVerdict(bundle);
   const [tally, setTally] = useState<{ name: string; votes: number }[] | null>(null);
   const { busy, error, run } = useAction();
-  const verdict = verdicts.find((v) => v.round === g.round);
 
   if (g.stage !== 'verdict' || !verdict) {
     return (
@@ -24,8 +23,6 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
       </>
     );
   }
-
-  const accused = players.find((p) => p.id === verdict.accused_id);
 
   const next = async () => {
     const stage = await run(() => api.advanceRound(g.id));
@@ -41,51 +38,28 @@ export function Verdict({ bundle, reload }: GroupPageProps) {
     }
   };
 
-  let body;
-  if (verdict.outcome === 'skipped') {
-    body = <p className="big-line">No vote was taken tonight. The group moves on.</p>;
-  } else if (verdict.outcome === 'tie') {
-    body = revealed
-      ? <p className="big-line">The votes were split. No one could be accused, and the group moves on.</p>
-      : null;
-  } else if (accused) {
-    body = (
-      <>
-        <p className="muted">The group has chosen</p>
-        <div className="verdict-face">
-          <Face group={g} player={accused} className="verdict-photo" />
-          {revealed && (
-            <div className="xo xo--anim" style={{ ['--d' as string]: '0.2s' }}>
-              <CrossSvg />
-            </div>
-          )}
-        </div>
-        <p className="name-lg">{accused.name}</p>
-        {revealed && (
-          <p className="big-line later" style={{ ['--d' as string]: '1.2s' }}>
-            {/* Never say whether the vote was right: the group reads it from the curse marks. */}
-            {accused.name} is cast out and joins the dead.
-          </p>
-        )}
-      </>
-    );
-  }
+  const reveal = async () => {
+    if (await run(async () => (await api.revealVerdict(g.id), true))) await reload();
+  };
 
-  const needsReveal = verdict.outcome !== 'skipped' && !revealed;
+  const needsReveal = !revealed;
 
   return (
     <div className="show">
       <p className="chip">Verdict {g.round}</p>
       <h1>The vote</h1>
-      <DeathPhoto group={g} players={players} />
-      {body}
+      <DeathPhoto group={g} players={players} revealed={revealed} />
+      <VerdictBody group={g} players={players} verdict={verdict} revealed={revealed} />
       {needsReveal ? (
-        <button className="btn btn-primary btn-block" onClick={() => setRevealed(true)}>Reveal the verdict</button>
+        <>
+          <ErrorLine error={error} />
+          <button className="btn btn-primary btn-block" onClick={reveal} disabled={busy}>Reveal the verdict</button>
+        </>
       ) : (
         <>
           <ErrorLine error={error} />
           <button className="btn btn-primary btn-block" onClick={next} disabled={busy}>
-            {g.round >= 4 ? 'On to the finale' : `On to room ${g.round + 1}`}
+            {g.round >= 4 ? 'Start Act 3' : `On to room ${g.round + 1}`}
           </button>
         </>
       )}
