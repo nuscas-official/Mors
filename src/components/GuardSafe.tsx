@@ -3,13 +3,13 @@ import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { ErrorLine } from './ui';
 
-export const SAFE_BOXES = 6;
+export const SAFE_BOXES = 5;
 export const emptySafe = () => Array<string>(SAFE_BOXES).fill('');
-/** The server keeps the code as the six boxes run together, e.g. "071231000599". */
+/** The server keeps the code as the five boxes run together, e.g. "0712310005". */
 export const splitSafe = (code: string | null) => (code ? code.match(/\d{2}/g)! : emptySafe());
 export const safeComplete = (boxes: string[]) => boxes.every((b) => /^\d{2}$/.test(b));
 
-/** Six two-digit boxes. Typing two digits moves on; backspace in an empty box moves back; pasting 12 digits fills them all. */
+/** Five two-digit boxes. Typing two digits moves on; backspace in an empty box moves back; pasting 10 digits fills them all. */
 export function SafeBoxes({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -63,7 +63,7 @@ export function GuardSafe({ groupId, token }: { groupId: string; token: string }
   return (
     <section className="card safe">
       <h3>The guard’s safe</h3>
-      <p className="muted">Six dials, two digits each.</p>
+      <p className="muted">Five dials, two digits each.</p>
       <SafeBoxes value={boxes} onChange={(v) => { setError(null); setBoxes(v); }} disabled={busy} />
       <ErrorLine error={error} />
       <button className="btn btn-primary btn-block" onClick={tryCode} disabled={busy || !safeComplete(boxes)}>

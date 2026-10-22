@@ -112,7 +112,7 @@ export const api = {
   /** `token` is a player's phone token; omit it to read as the Group Leader. */
   passportMarks: (g: string, token?: string) =>
     rpc<{ player_id: string; faded: boolean }[]>('passport_marks', { p_group: g, p_key: token ?? k(g) }),
-  /** `code` is the six two-digit boxes run together. `token` as in castVote. */
+  /** `code` is the two-digit boxes run together. `token` as in castVote. */
   openGuardSafe: (g: string, code: string, token?: string) =>
     rpc<boolean>('open_guard_safe', { p_group: g, p_key: token ?? k(g), p_code: code }),
   finaleSummary: (g: string) =>

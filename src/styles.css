@@ -497,7 +497,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 2; pointer-events
 .lockin.is-empty { border-style: dashed; border-color: var(--line); background: transparent; color: var(--muted); }
 .lockin.is-empty b { background: var(--surface-2); color: var(--muted); }
 
-/* The guard's safe: six two-digit dials in a row. */
-.safe-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0; }
+/* The guard's safe: five two-digit dials in a row. */
+.safe-boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; }
 .safe-boxes input { margin: 0; padding: 10px 0; text-align: center; font-family: var(--serif); font-size: 1.3rem; letter-spacing: .05em; }
 .safe--open h3 { color: var(--accent-hi); }
