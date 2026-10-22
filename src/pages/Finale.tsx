@@ -7,8 +7,9 @@ import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { FinaleBallot, finaleTurnout } from '../components/FinaleBallot';
 import { FinaleResults } from '../components/FinaleResults';
+import { FinaleReveal } from '../components/FinaleReveal';
 import { Back, ErrorLine } from '../components/ui';
-import { useAction } from '../lib/hooks';
+import { useAction, useRejoinCodes } from '../lib/hooks';
 import type { GroupBundle, Player } from '../lib/types';
 
 export function Finale({ bundle, reload }: GroupPageProps) {
@@ -42,6 +43,7 @@ export function Finale({ bundle, reload }: GroupPageProps) {
       <DeathPhoto group={g} players={players} />
 
       <FinaleVotes bundle={bundle} reload={reload} />
+      <FinaleReveal bundle={bundle} />
 
       <div className="stats">
         <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Final points</span></div>
@@ -81,6 +83,7 @@ export function Finale({ bundle, reload }: GroupPageProps) {
 function FinaleVotes({ bundle, reload }: { bundle: GroupBundle; reload: () => Promise<void> }) {
   const { group: g, players } = bundle;
   const { busy, error, run } = useAction();
+  const { codes } = useRejoinCodes(g.id, players);
   const [voter, setVoter] = useState<Player | null>(null);
 
   const step = async (fn: () => Promise<unknown>, confirmMsg?: string) => {
@@ -135,6 +138,7 @@ function FinaleVotes({ bundle, reload }: { bundle: GroupBundle; reload: () => Pr
                     {p.name}
                     <small>{done ? 'Sealed' : p.linked ? 'Voting on their phone…' : 'No phone'}</small>
                   </span>
+                  {p.linked && codes[p.id] && <span className="chip" title="Rejoin code">{codes[p.id]}</span>}
                   {!done && (
                     <button className={`btn btn-sm${p.linked ? ' btn-ghost' : ''}`} onClick={() => setVoter(p)}>
                       Vote here
@@ -161,6 +165,25 @@ function FinaleVotes({ bundle, reload }: { bundle: GroupBundle; reload: () => Pr
       )}
 
       <FinaleResults bundle={bundle} />
+
+      {!voting && (
+        <section className="card">
+          <h3>Rejoin codes</h3>
+          <p className="muted">For a player whose phone crashed: “Rejoin with a code” on the home screen.</p>
+          <ul className="list roster">
+            {players.map((p) => (
+              <li key={p.id} className={p.alive ? '' : 'spirit'}>
+                <Face group={g} player={p} className="thumb" />
+                <span className="who">
+                  {p.name}
+                  <small>{p.linked ? 'On their phone' : 'No phone · votes on your device'}</small>
+                </span>
+                {p.linked && codes[p.id] && <span className="chip" title="Rejoin code">{codes[p.id]}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {g.finale_phase === 'revenants_done' && (
         <section className="card card--action">

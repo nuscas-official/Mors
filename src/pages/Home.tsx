@@ -12,7 +12,7 @@ export function Home() {
     <>
       <header className="top">
         <div>
-          <h1 className="brand">Mors</h1>
+          <h1>The Grand Finale</h1>
           <p className="sub">NUSCAS Halloween 2026</p>
         </div>
       </header>

@@ -9,6 +9,10 @@ interface Props {
   players: Player[];
   choice: string | null;
   onChoose: (id: string) => void;
+  /** Who can be picked; the living by default. */
+  candidates?: Player[];
+  /** Already locked in, in order: each keeps its own light and a numbered badge, and can't be picked again. */
+  locked?: string[];
 }
 
 /**
@@ -17,18 +21,20 @@ interface Props {
  * living with the arrows. Falls back to a grid of faces when the photo or a
  * living player's marker is missing.
  */
-export function VotePicker({ group: g, players, choice, onChoose }: Props) {
+export function VotePicker({ group: g, players, choice, onChoose, candidates, locked = [] }: Props) {
   const src = photoUrl(g.photo_path);
-  const living = players.filter((p) => p.alive);
-  if (!src || living.some((p) => p.marker_x == null || p.marker_y == null)) {
-    return <FaceGrid group={g} candidates={living} choice={choice} onChoose={onChoose} />;
+  const pool = candidates ?? players.filter((p) => p.alive);
+  if (!src || pool.some((p) => p.marker_x == null || p.marker_y == null)) {
+    return <FaceGrid group={g} candidates={pool} choice={choice} onChoose={onChoose} locked={locked} />;
   }
 
-  // Arrows step left to right across the photo.
-  const order = [...living].sort((a, b) => a.marker_x! - b.marker_x!);
+  // Arrows step left to right across the photo, past anyone already locked in.
+  const order = pool.filter((p) => !locked.includes(p.id)).sort((a, b) => a.marker_x! - b.marker_x!);
+  const pinned = locked.flatMap((id) => pool.find((p) => p.id === id) ?? []);
   const at = order.findIndex((p) => p.id === choice);
   const chosen = order[at];
   const step = (d: number) => {
+    if (!order.length) return;
     const i = at < 0 ? (d > 0 ? 0 : order.length - 1) : (at + d + order.length) % order.length;
     onChoose(order[i].id);
   };
@@ -40,7 +46,8 @@ export function VotePicker({ group: g, players, choice, onChoose }: Props) {
     const py = e.clientY - r.top;
     let best: Player | null = null;
     let bestD = Infinity;
-    for (const p of order) {
+    // Locked-in guests count when finding the nearest face, so a tap on one doesn't aim at a neighbour.
+    for (const p of [...order, ...pinned]) {
       const dx = px - p.marker_x! * r.width;
       let dy = py - p.marker_y! * r.height;
       // A tap on someone's body, below their face, still counts as them.
@@ -48,7 +55,7 @@ export function VotePicker({ group: g, players, choice, onChoose }: Props) {
       const d = Math.hypot(dx, dy);
       if (d < bestD) { bestD = d; best = p; }
     }
-    if (best) onChoose(best.id);
+    if (best && !locked.includes(best.id)) onChoose(best.id);
   };
 
   const dead = players.filter((p) => !p.alive && p.marker_x != null);
@@ -62,7 +69,19 @@ export function VotePicker({ group: g, players, choice, onChoose }: Props) {
       <div className={`stage vstage${chosen ? ' lit' : ''}`} style={style} onClick={tap}>
         <img src={src} alt="Group photo" draggable={false} />
         <img className="vstage-lit" src={src} alt="" draggable={false} aria-hidden />
+        {pinned.map((p) => {
+          const at = { '--sx': `${p.marker_x! * 100}%`, '--sy': `${p.marker_y! * 100}%` } as CSSProperties;
+          return (
+            <span key={p.id} className="vstage-pin" aria-hidden>
+              <img className="vstage-lit vstage-lit--pinned" src={src} alt="" draggable={false} style={at} />
+              <span className="vbeam vbeam--pinned" style={at} />
+            </span>
+          );
+        })}
         {dead.map((p) => <Cross key={p.id} m={{ x: p.marker_x!, y: p.marker_y! }} />)}
+        {pinned.map((p, i) => (
+          <span key={p.id} className="vstage-badge" style={{ left: `${p.marker_x! * 100}%`, top: `${p.marker_y! * 100}%` }}>{i + 1}</span>
+        ))}
         <div className="vbeam" aria-hidden />
       </div>
       <div className="vpick-bar">
@@ -74,17 +93,21 @@ export function VotePicker({ group: g, players, choice, onChoose }: Props) {
   );
 }
 
-function FaceGrid({ group: g, candidates, choice, onChoose }: {
-  group: Group; candidates: Player[]; choice: string | null; onChoose: (id: string) => void;
+function FaceGrid({ group: g, candidates, choice, onChoose, locked }: {
+  group: Group; candidates: Player[]; choice: string | null; onChoose: (id: string) => void; locked: string[];
 }) {
   return (
     <div className="ballot">
-      {candidates.map((p) => (
-        <button key={p.id} className={choice === p.id ? 'sel' : ''} onClick={() => onChoose(p.id)}>
-          <Face group={g} player={p} className="ballot-face" />
-          {p.name}
-        </button>
-      ))}
+      {candidates.map((p) => {
+        const n = locked.indexOf(p.id);
+        return (
+          <button key={p.id} className={n >= 0 ? 'sel locked' : choice === p.id ? 'sel' : ''} disabled={n >= 0} onClick={() => onChoose(p.id)}>
+            <Face group={g} player={p} className="ballot-face" />
+            {p.name}
+            {n >= 0 && <span className="ballot-badge">{n + 1}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

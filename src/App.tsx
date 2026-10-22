@@ -6,6 +6,7 @@ import { useGroupBundle } from './lib/hooks';
 import type { GroupBundle } from './lib/types';
 import { Back, Loading } from './components/ui';
 import { JourneyHost, JourneyWatch } from './components/Journey';
+import { GroupTheme, Leaves } from './components/Theme';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
 import { Join } from './pages/Join';
@@ -46,6 +47,7 @@ function GroupLoader({ id, Page }: { id: string; Page: ComponentType<GroupPagePr
   return (
     <>
       <JourneyWatch group={data.group} />
+      <GroupTheme bundle={data} />
       <Page bundle={data} reload={reload} />
     </>
   );
@@ -86,6 +88,7 @@ export function App() {
   if (!configured) return <SetupNeeded />;
   return (
     <HashRouter>
+      <Leaves />
       <main className="wrap">
         <Routes>
           <Route path="/" element={<Home />} />

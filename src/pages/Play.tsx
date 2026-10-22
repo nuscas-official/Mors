@@ -10,12 +10,14 @@ import { CurseStat } from '../components/CurseInfo';
 import { Face } from '../components/Face';
 import { FinaleBallot, finaleTurnout } from '../components/FinaleBallot';
 import { FinaleResults } from '../components/FinaleResults';
+import { FinaleReveal } from '../components/FinaleReveal';
 import { VotePicker } from '../components/VotePicker';
-import { isRevealed, NightLightbox } from '../components/NightReveal';
+import { isRevealed, NightLightbox, NightNews, nightDeaths } from '../components/NightReveal';
 import { currentVerdict, VerdictBody, VerdictLightbox } from '../components/VerdictReveal';
 import { Passport } from '../components/Passport';
 import { WhereNow } from '../components/WhereNow';
 import { JourneyWatch } from '../components/Journey';
+import { GroupTheme } from '../components/Theme';
 import { ErrorLine, Loading } from '../components/ui';
 import { usePassportMarks } from './Passports';
 
@@ -64,6 +66,7 @@ function PlayFor({ seat }: { seat: Seat }) {
   return (
     <div className="show">
       <JourneyWatch group={g} />
+      <GroupTheme bundle={data} />
       <p className="chip">{groupTitle(g)}</p>
       {g.stage === 'lobby' ? (
         <div className="me">
@@ -80,6 +83,7 @@ function PlayFor({ seat }: { seat: Seat }) {
       <StageView bundle={data} me={me} seat={seat} />
       <WhereNow group={g} base="/play" />
       <NightLightbox bundle={data} />
+      <FinaleReveal bundle={data} />
       <VerdictLightbox bundle={data} />
       <RejoinCode seat={seat} />
       <p className="hint ogl-link">
@@ -116,8 +120,12 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
           </p>
         </>
       );
-    case 'night':
-      return <p className="big-line">Night {g.round} falls on Monad...</p>;
+    case 'night': {
+      // "Night falls" waits for the trip back to the hotel, which plays over this screen first.
+      const { night, victims } = nightDeaths(bundle);
+      if (!isRevealed(night)) return <p className="big-line">Night {g.round} falls on Monad...</p>;
+      return <NightNews victims={victims} />;
+    }
     case 'vote':
       if (!me.alive) return <p className="big-line">Spirits cannot vote.</p>;
       if (me.voted_round === g.round) {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useAction } from '../lib/hooks';
 import { useMapMarkers } from '../lib/places';
 import type { GroupBundle } from '../lib/types';
-import { Face } from './Face';
+import { VotePicker } from './VotePicker';
 import { ErrorLine } from './ui';
 
 // Leaflet only loads once a player opens the map.
@@ -23,17 +23,24 @@ export function FinaleBallot({ bundle, onSeal }: { bundle: GroupBundle; onSeal: 
   const { group: g, players } = bundle;
   const { busy, error, run } = useAction();
   const [picked, setPicked] = useState<string[]>([]);
+  // Revenant vote: the spotlight is aimed, then locked in, one suspect at a time.
+  const [aim, setAim] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const { markers } = useMapMarkers();
   const revenants = g.finale_phase === 'revenants';
   const need = g.finale_picks;
 
-  const toggle = (id: string) =>
-    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= need ? [...cur.slice(1), id] : [...cur, id]));
+  const nameOf = (id: string | null) => players.find((p) => p.id === id)?.name;
+  const lockIn = () => {
+    if (!aim || picked.length >= need) return;
+    setPicked((cur) => [...cur, aim]);
+    setAim(null);
+  };
+  const undo = () => setPicked((cur) => cur.slice(0, -1));
 
   const seal = async () => {
     const names = revenants
-      ? picked.map((id) => players.find((p) => p.id === id)?.name).join(' and ')
+      ? picked.map(nameOf).join(' and ')
       : markers.find((m) => m.id === picked[0])?.name;
     if (!confirm(`Seal your vote for ${names}? You can’t change it.`)) return;
     await run(() => onSeal(picked));
@@ -50,15 +57,31 @@ export function FinaleBallot({ bundle, onSeal }: { bundle: GroupBundle; onSeal: 
 
       {revenants ? (
         <>
-          <div className="ballot">
-            {players.map((p) => (
-              <button key={p.id} className={picked.includes(p.id) ? 'sel' : ''} onClick={() => toggle(p.id)}>
-                <Face group={g} player={p} className="ballot-face" />
-                {p.name}
-              </button>
+          <VotePicker
+            group={g}
+            players={players}
+            candidates={players}
+            choice={picked.length < need ? aim : null}
+            onChoose={(id) => picked.length < need && setAim(id)}
+            locked={picked}
+          />
+          <div className="lockins" aria-live="polite">
+            {Array.from({ length: need }, (_, i) => (
+              <span key={i} className={`lockin${picked[i] ? '' : ' is-empty'}`}>
+                <b>{i + 1}</b>{picked[i] ? nameOf(picked[i]) : i === picked.length ? 'Choose…' : '—'}
+              </span>
             ))}
           </div>
-          <p className="muted">{picked.length} of {need} chosen</p>
+          {picked.length < need && (
+            <button className="btn btn-block" onClick={lockIn} disabled={!aim}>
+              {aim ? `Lock in ${nameOf(aim)}` : `Aim the light at suspect ${picked.length + 1}`}
+            </button>
+          )}
+          {picked.length > 0 && (
+            <button className="btn btn-ghost btn-block mt" onClick={undo} disabled={busy}>
+              Undo {nameOf(picked[picked.length - 1])}
+            </button>
+          )}
         </>
       ) : (
         <div className="charon-pick">
