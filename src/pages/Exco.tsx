@@ -7,6 +7,7 @@ import { groupTitle, stageLabel, totalPoints, deadCountFor } from '../lib/scorin
 import type { GroupBundle, Settings, DeadTier } from '../lib/types';
 import { useMapMarkers } from '../lib/places';
 import { Back, ErrorLine, HoldButton } from '../components/ui';
+import { emptySafe, safeComplete, SafeBoxes, splitSafe } from '../components/GuardSafe';
 
 /**
  * Admin dashboard: every group in the event, behind the EXCO passcode. While
@@ -79,6 +80,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
           {data[0] && <DeadTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
           <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
           <CharonForm pin={pin} />
+          <GuardSafeForm pin={pin} />
         </>
       )}
     </>
@@ -233,6 +235,35 @@ function DeadTiersForm({ pin, tiers, reload }: { pin: string; tiers: DeadTier[];
         </button>
         <ErrorLine error={error} />
         <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save rules for the Dead'}</button>
+      </form>
+    </section>
+  );
+}
+
+/** The code for the guard's safe in the Museum / Library room. */
+function GuardSafeForm({ pin }: { pin: string }) {
+  const [boxes, setBoxes] = useState(emptySafe);
+  const [saved, setSaved] = useState(false);
+  const { busy, error, run } = useAction();
+  useEffect(() => {
+    api.excoGuardSafe(pin).then((code) => setBoxes(splitSafe(code))).catch(() => {});
+  }, [pin]);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaved(false);
+    const ok = await run(async () => { await api.excoSetGuardSafe(pin, boxes.join('')); return true; });
+    if (ok) setSaved(true);
+  };
+
+  return (
+    <section className="card">
+      <h3>Guard’s safe code</h3>
+      <p className="muted">Players in the Museum / Library room open the safe with this code. A change takes effect right away.</p>
+      <form className="form" onSubmit={save}>
+        <SafeBoxes value={boxes} onChange={(v) => { setSaved(false); setBoxes(v); }} disabled={busy} />
+        <ErrorLine error={error} />
+        <button className="btn" disabled={busy || !safeComplete(boxes)}>{saved ? 'Saved' : 'Save safe code'}</button>
       </form>
     </section>
   );

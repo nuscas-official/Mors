@@ -3,7 +3,8 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { saveSeat, seat as readSeat, type Seat } from '../lib/device';
 import { useAction, useGroupBundle } from '../lib/hooks';
-import { groupTitle, totalPoints } from '../lib/scoring';
+import { groupTitle, roomName, totalPoints } from '../lib/scoring';
+import { GuardSafe } from '../components/GuardSafe';
 import { ROUNDS, type Group, type GroupBundle, type Player } from '../lib/types';
 import { DeathPhoto, shownAlive } from '../components/DeathPhoto';
 import { CurseStat } from '../components/CurseInfo';
@@ -118,6 +119,7 @@ function StageView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat
             {me.alive ? 'Stay with your group.' : 'You may watch, but not answer.'}
             {g.round > 1 && <> Your group carries {g.curse_marks} curse mark{g.curse_marks === 1 ? '' : 's'}.</>}
           </p>
+          {me.alive && roomName(g) === 'Museum / Library' && <GuardSafe key={g.round} groupId={g.id} token={seat.token} />}
         </>
       );
     case 'night': {

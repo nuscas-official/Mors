@@ -112,6 +112,9 @@ export const api = {
   /** `token` is a player's phone token; omit it to read as the Group Leader. */
   passportMarks: (g: string, token?: string) =>
     rpc<{ player_id: string; faded: boolean }[]>('passport_marks', { p_group: g, p_key: token ?? k(g) }),
+  /** `code` is the six two-digit boxes run together. `token` as in castVote. */
+  openGuardSafe: (g: string, code: string, token?: string) =>
+    rpc<boolean>('open_guard_safe', { p_group: g, p_key: token ?? k(g), p_code: code }),
   finaleSummary: (g: string) =>
     rpc<{ werewolves_at_large: number }>('finale_summary', { p_group: g, p_key: k(g) }),
 
@@ -153,6 +156,8 @@ export const api = {
   /** Creates a point of interest when `m.id` is null; returns the marker's id. */
   excoCharon: (pin: string) => rpc<string | null>('exco_charon', { p_pin: pin }),
   excoSetCharon: (pin: string, marker: string | null) => rpc<void>('exco_set_charon', { p_pin: pin, p_marker: marker }),
+  excoGuardSafe: (pin: string) => rpc<string | null>('exco_guard_safe', { p_pin: pin }),
+  excoSetGuardSafe: (pin: string, code: string | null) => rpc<void>('exco_set_guard_safe', { p_pin: pin, p_code: code }),
   excoSaveMarker: (pin: string, m: { id: string | null; name: string; blurb: string; image: string | null; x: number; y: number }) =>
     rpc<string>('exco_save_marker', {
       p_pin: pin,
