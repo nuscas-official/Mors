@@ -17,6 +17,7 @@ import { isRevealed, NightLightbox, NightNews, nightDeaths } from '../components
 import { currentVerdict, VerdictBody, VerdictLightbox } from '../components/VerdictReveal';
 import { Passport } from '../components/Passport';
 import { WhereNow } from '../components/WhereNow';
+import { Chronicles, ChroniclesLink } from '../components/Chronicles';
 import { JourneyWatch } from '../components/Journey';
 import { GroupTheme } from '../components/Theme';
 import { ErrorLine, Loading } from '../components/ui';
@@ -35,11 +36,11 @@ export function Play() {
   const s = readSeat();
   const { pathname } = useLocation();
   if (!s) return <Navigate to="/join" replace />;
-  if (pathname !== '/play' && pathname !== '/play/map') return <Navigate to="/play" replace />;
-  return <PlayFor seat={s} />;
+  if (!['/play', '/play/map', '/play/chronicles'].includes(pathname)) return <Navigate to="/play" replace />;
+  return <PlayFor seat={s} notebook={pathname === '/play/chronicles'} />;
 }
 
-function PlayFor({ seat }: { seat: Seat }) {
+function PlayFor({ seat, notebook }: { seat: Seat; notebook: boolean }) {
   const nav = useNavigate();
   const { data, error } = useGroupBundle(seat.groupId);
 
@@ -64,6 +65,15 @@ function PlayFor({ seat }: { seat: Seat }) {
     : g.stage === 'verdict' && currentVerdict(data).revealed;
   // The ballot has its own darkened photo, so the plain one steps aside.
   const balloting = g.stage === 'vote' && me.alive && me.voted_round !== g.round;
+  if (notebook) {
+    return (
+      <>
+        <JourneyWatch group={g} />
+        <GroupTheme bundle={data} />
+        <Chronicles group={g} back="/play" />
+      </>
+    );
+  }
   return (
     <div className="show">
       <JourneyWatch group={g} />
@@ -83,6 +93,7 @@ function PlayFor({ seat }: { seat: Seat }) {
       )}
       <StageView bundle={data} me={me} seat={seat} />
       <WhereNow group={g} base="/play" />
+      <ChroniclesLink group={g} base="/play" />
       <NightLightbox bundle={data} />
       <FinaleReveal bundle={data} />
       <VerdictLightbox bundle={data} />

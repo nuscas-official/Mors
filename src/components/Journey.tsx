@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ACTS, actOf, progressOf, travelPlace, tripPath, useMapRoutes, type Point, type RouteKey } from '../lib/journey';
+import { ACTS, actOf, dayQuote, progressOf, travelPlace, tripPath, useMapRoutes, type Point, type RouteKey } from '../lib/journey';
 import { assetUrl, MAP_IMAGE, MAP_SIZE, useMapMarkers, WAYPOINT_IMAGE } from '../lib/places';
 import type { Group } from '../lib/types';
 
 /**
  * Full-screen moments between parts of the event: an act's title card when a
- * group enters a new act, and a dotted trail along the roads when it travels.
+ * group enters a new act, a day's card with its quote at the start of each
+ * Act 2 room, and a dotted trail along the roads when it travels.
  *
  * Group pages report where their group is with <JourneyWatch>; <JourneyHost>,
  * mounted once at the app root, plays whatever is queued. Each phone remembers
@@ -16,6 +17,7 @@ import type { Group } from '../lib/types';
 type Place = 'hotel' | RouteKey;
 export type Moment =
   | { kind: 'act'; act: 1 | 2 | 3 }
+  | { kind: 'day'; day: number }
   | { kind: 'trip'; from: Place; to: Place; points?: Point[] };
 
 // ─── Queue ──────────────────────────────────────────────────────────────────
@@ -72,7 +74,7 @@ function writeSeen(groupId: string, s: Seen) {
   }
 }
 
-/** Queues an act card and/or a trail when this phone sees its group further along than last time. */
+/** Queues an act card, a day card and/or a trail when this phone sees its group further along than last time. */
 export function JourneyWatch({ group: g }: { group: Group }) {
   const progress = progressOf(g);
   useEffect(() => {
@@ -83,6 +85,7 @@ export function JourneyWatch({ group: g }: { group: Group }) {
     if (!before || now.progress <= before.progress) return;
     const ms: Moment[] = [];
     if (now.act > before.act && now.act >= 1) ms.push({ kind: 'act', act: now.act as 1 | 2 | 3 });
+    if (g.stage === 'room') ms.push({ kind: 'day', day: g.round });
     if (before.place && now.place && before.place !== now.place) ms.push({ kind: 'trip', from: before.place, to: now.place });
     playMoments(ms);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,13 +99,17 @@ export function JourneyHost() {
   const head = useQueueHead();
   // Warm the map art as soon as a trip is coming, so it's there when the act card ends.
   useEffect(() => {
-    for (const m of queue) new Image().src = m.kind === 'trip' ? MAP_IMAGE : assetUrl(ACTS[m.act].image);
+    for (const m of queue) {
+      if (m.kind === 'trip') new Image().src = MAP_IMAGE;
+      else if (m.kind === 'act') new Image().src = assetUrl(ACTS[m.act].image);
+    }
   }, [head]);
   if (!head) return null;
   // Keyed per moment, so two trips in a row each start fresh.
-  return head.kind === 'act'
-    ? <ActCardView key={JSON.stringify(head)} act={head.act} onDone={shift} />
-    : <TripLoader key={JSON.stringify(head)} trip={head} onDone={shift} />;
+  const key = JSON.stringify(head);
+  if (head.kind === 'act') return <ActCardView key={key} act={head.act} onDone={shift} />;
+  if (head.kind === 'day') return <DayCardView key={key} day={head.day} onDone={shift} />;
+  return <TripLoader key={key} trip={head} onDone={shift} />;
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -162,6 +169,33 @@ function ActCardView({ act, onDone }: { act: 1 | 2 | 3; onDone: () => void }) {
         )}
         <span className="act-card__rule act-card__rule--r" />
       </div>
+      <p className="act-card__skip">Tap to continue</p>
+    </div>
+  );
+}
+
+/** The start of a day in Act 2: its number, then a quote from someone nobody can name. */
+function DayCardView({ day, onDone }: { day: number; onDone: () => void }) {
+  const quote = dayQuote(day);
+  const { leaving, leave } = useTimedExit(7000, onDone);
+  return (
+    <div
+      className={`act-card day-card${leaving ? ' is-leaving' : ''}`}
+      role="dialog"
+      aria-label={`Day ${day}. “${quote}” — Unknown`}
+      onClick={leave}
+    >
+      <div className="act-card__inner">
+        <span className="act-card__rule act-card__rule--l" />
+        <div className="act-card__text">
+          <strong>Day {day}</strong>
+        </div>
+        <span className="act-card__rule act-card__rule--r" />
+      </div>
+      <figure className="day-card__quote">
+        <blockquote>“{quote}”</blockquote>
+        <figcaption>— Unknown</figcaption>
+      </figure>
       <p className="act-card__skip">Tap to continue</p>
     </div>
   );

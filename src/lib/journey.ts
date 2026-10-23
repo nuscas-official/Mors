@@ -25,6 +25,21 @@ export const ACTS: Record<1 | 2 | 3, ActCard> = {
   3: { numeral: 'Act III', title: 'The Grand Finale', image: 'acts/act-3.png' },
 };
 
+/**
+ * Words shown under each day's title card in Act 2, one per room round,
+ * all attributed to an unknown person. Days past the list wrap around.
+ */
+export const DAY_QUOTES: string[] = [
+  'Every city keeps a ledger of its dead. Monad simply keeps it in plain sight.',
+  'The night does not take the careless. It takes the ones who trusted.',
+  'Look closely at who mourns the loudest.',
+  'By now, the living and the dead have learned to wear the same face.',
+];
+
+export function dayQuote(day: number): string {
+  return DAY_QUOTES[(((day - 1) % DAY_QUOTES.length) + DAY_QUOTES.length) % DAY_QUOTES.length];
+}
+
 /** Lobby is before Act 1: guests are still checking in. */
 export function actOf(g: Group): Act {
   switch (g.stage) {

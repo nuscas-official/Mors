@@ -7,6 +7,7 @@ import type { GroupBundle } from './lib/types';
 import { Back, Loading } from './components/ui';
 import { JourneyHost, JourneyWatch } from './components/Journey';
 import { GroupTheme, Leaves } from './components/Theme';
+import { Chronicles } from './components/Chronicles';
 import { Home } from './pages/Home';
 import { NewGroup } from './pages/NewGroup';
 import { Join } from './pages/Join';
@@ -79,6 +80,7 @@ const routes: [string, ComponentType<GroupPageProps>][] = [
   ['passports/:pid', ({ bundle }) => <PassportDetail bundle={bundle} base={`/g/${bundle.group.id}`} />],
   ['manage', Manage],
   ['finale', Finale],
+  ['chronicles', ({ bundle }) => <Chronicles group={bundle.group} back={`/g/${bundle.group.id}`} />],
 ];
 const groupRoutes = routes.map(([path, Page]) => [path, withGroup(Page)] as const);
 // The map opens over the dashboard: the same page component on both routes keeps the dashboard mounted under it.
