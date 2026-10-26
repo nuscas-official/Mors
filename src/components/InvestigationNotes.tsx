@@ -7,12 +7,12 @@ import { isRevealed } from './NightReveal';
 import { Back } from './ui';
 
 /**
- * Investigation Notes: a notebook every phone in a group can open.
- * One tab logs what happened each day (where the group went, who died in the
- * night, who was voted out), filled in only as each night and verdict is
- * revealed. The other collects each day's quote once its day has begun. Quotes
- * this phone hasn't seen in the notebook yet are written in, one after another,
- * the next time the tab opens. The notebook stays locked until Day 2 begins.
+ * Investigation Notes: a notebook every phone in a group can open, one entry
+ * per day. Each entry holds the day's quote, written in once the day begins,
+ * and a log of what happened (where the group went, who died in the night, who
+ * was voted out), filled in only as each night and verdict is revealed. Quotes
+ * this phone hasn't seen yet are written in, one after another, the next time
+ * the notebook opens. It stays locked until Day 2 begins.
  */
 
 /** How many days the group has reached: one per Act 2 room so far. */
@@ -83,29 +83,14 @@ function LockIcon() {
   );
 }
 
-type Tab = 'days' | 'quotes';
-
 export function InvestigationNotes({ bundle, back }: { bundle: GroupBundle; back: string }) {
-  const { group } = bundle;
-  const [tab, setTab] = useState<Tab>('days');
-  const reached = daysReached(group);
-  if (!notesUnlocked(group)) return <Navigate to={back} replace />;
-  const fresh = tab !== 'quotes' && reached > readSeen(group.id);
+  if (!notesUnlocked(bundle.group)) return <Navigate to={back} replace />;
   return (
     <div className="notebook-page">
       <Back to={back} />
       <h1>Investigation Notes</h1>
-      <div className="notebook-tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'days'} className={tab === 'days' ? 'is-on' : ''} onClick={() => setTab('days')}>
-          Occurrences
-        </button>
-        <button role="tab" aria-selected={tab === 'quotes'} className={tab === 'quotes' ? 'is-on' : ''} onClick={() => setTab('quotes')}>
-          Quotes
-          {fresh && <span className="chronicles-dot" aria-label="New entry" />}
-        </button>
-      </div>
-      <div className="notebook" role="tabpanel">
-        {tab === 'days' ? <Occurrences bundle={bundle} reached={reached} /> : <Quotes group={group} reached={reached} />}
+      <div className="notebook">
+        <Days bundle={bundle} reached={daysReached(bundle.group)} />
       </div>
     </div>
   );
@@ -113,53 +98,63 @@ export function InvestigationNotes({ bundle, back }: { bundle: GroupBundle; back
 
 const names = (list: { name: string }[]) => list.map((p) => p.name).join(', ');
 
-/** Each day's log. A day's night and vote stay blank until the Group Leader reveals them. */
-function Occurrences({ bundle, reached }: { bundle: GroupBundle; reached: number }) {
+/** Each day's quote, then its log. A day's night and vote stay blank until the Group Leader reveals them. */
+function Days({ bundle, reached }: { bundle: GroupBundle; reached: number }) {
   const { group: g, players, nights, verdicts } = bundle;
   const { markers } = useMapMarkers();
+  // What this phone had already seen when the notebook opened; every quote after it is written in now.
+  const [seenAtOpen] = useState(() => readSeen(g.id));
+  // How many of the new quotes have finished writing, so they write one after another.
+  const [written, setWritten] = useState(0);
+  useEffect(() => {
+    if (reached > readSeen(g.id)) writeSeen(g.id, reached);
+  }, [g.id, reached]);
+
   const days = Array.from({ length: ROUNDS }, (_, i) => i + 1);
   return (
-    <>
-      <p className="notebook__lede">What the group saw, day by day.</p>
-      <ol className="notebook__days">
-        {days.map((day) => {
-          if (day > reached) {
-            return (
-              <li key={day} className="notebook__day is-blank">
-                <span className="notebook__day-label">Day {day}</span>
-                <span className="notebook__blank" aria-label="Not yet written" />
-              </li>
-            );
-          }
-          // Earlier days are settled; today's night and vote show only once revealed.
-          const past = day < g.round;
-          const night = nights.find((n) => n.round === day);
-          const verdict = verdicts.find((v) => v.round === day);
-          const nightShown = !!night && (past || isRevealed(night));
-          const verdictShown = !!verdict && (past || verdict.outcome === 'skipped' || isRevealed(verdict));
-          const victims = players.filter((p) => night?.victim_ids.includes(p.id));
-          const accused = players.find((p) => p.id === verdict?.accused_id);
+    <ol className="notebook__days">
+      {days.map((day) => {
+        if (day > reached) {
           return (
-            <li key={day} className="notebook__day">
+            <li key={day} className="notebook__day is-blank">
               <span className="notebook__day-label">Day {day}</span>
-              <dl className="notebook__log">
-                <dt>Went to</dt>
-                <dd>{roomPlaceNames(g, day, markers).join(' & ')}</dd>
-                <dt>Died</dt>
-                <dd>{nightShown ? (victims.length ? names(victims) : 'No one. The night passed quietly.') : <Pending />}</dd>
-                <dt>Voted out</dt>
-                <dd>
-                  {!verdictShown ? <Pending />
-                    : verdict!.outcome === 'skipped' ? 'No vote was taken.'
-                    : verdict!.outcome === 'tie' || !accused ? 'No one. The votes were split.'
-                    : accused.name}
-                </dd>
-              </dl>
+              <span className="notebook__blank" aria-label="Not yet written" />
             </li>
           );
-        })}
-      </ol>
-    </>
+        }
+        const isNew = day > seenAtOpen;
+        const order = day - seenAtOpen - 1;
+        // Earlier days are settled; today's night and vote show only once revealed.
+        const past = day < g.round;
+        const night = nights.find((n) => n.round === day);
+        const verdict = verdicts.find((v) => v.round === day);
+        const nightShown = !!night && (past || isRevealed(night));
+        const verdictShown = !!verdict && (past || verdict.outcome === 'skipped' || isRevealed(verdict));
+        const victims = players.filter((p) => night?.victim_ids.includes(p.id));
+        const accused = players.find((p) => p.id === verdict?.accused_id);
+        return (
+          <li key={day} className={`notebook__day${isNew ? ' is-new' : ''}`}>
+            <span className="notebook__day-label">Day {day}</span>
+            {isNew
+              ? <Inked text={dayQuote(day)} start={order === written} onDone={() => setWritten((w) => w + 1)} />
+              : <Quote text={dayQuote(day)} />}
+            <dl className="notebook__log">
+              <dt>Went to</dt>
+              <dd>{roomPlaceNames(g, day, markers).join(' & ')}</dd>
+              <dt>Died</dt>
+              <dd>{nightShown ? (victims.length ? names(victims) : 'No one. The night passed quietly.') : <Pending />}</dd>
+              <dt>Voted out</dt>
+              <dd>
+                {!verdictShown ? <Pending />
+                  : verdict!.outcome === 'skipped' ? 'No vote was taken.'
+                  : verdict!.outcome === 'tie' || !accused ? 'No one. The votes were split.'
+                  : accused.name}
+              </dd>
+            </dl>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -168,45 +163,6 @@ function Pending() {
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
-function Quotes({ group, reached }: { group: Group; reached: number }) {
-  // What this phone had already seen when the tab opened; everything after it is written in now.
-  const [seenAtOpen] = useState(() => readSeen(group.id));
-  // How many of the new quotes have finished writing, so they write one after another.
-  const [written, setWritten] = useState(0);
-  useEffect(() => {
-    if (reached > readSeen(group.id)) writeSeen(group.id, reached);
-  }, [group.id, reached]);
-
-  const days = Array.from({ length: ROUNDS }, (_, i) => i + 1);
-  return (
-    <>
-      <p className="notebook__lede">Words left behind each day, by someone nobody can name.</p>
-      <ol className="notebook__days">
-        {days.map((day) => {
-          if (day > reached) {
-            return (
-              <li key={day} className="notebook__day is-blank">
-                <span className="notebook__day-label">Day {day}</span>
-                <span className="notebook__blank" aria-label="Not yet written" />
-              </li>
-            );
-          }
-          const isNew = day > seenAtOpen;
-          const order = day - seenAtOpen - 1;
-          return (
-            <li key={day} className={`notebook__day${isNew ? ' is-new' : ''}`}>
-              <span className="notebook__day-label">Day {day}</span>
-              {isNew
-                ? <Inked text={dayQuote(day)} start={order === written} onDone={() => setWritten((w) => w + 1)} />
-                : <Quote text={dayQuote(day)} />}
-            </li>
-          );
-        })}
-      </ol>
-    </>
-  );
-}
 
 function Quote({ text, shown }: { text: string; shown?: string }) {
   return (
