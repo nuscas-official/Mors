@@ -4,33 +4,43 @@ import { Face } from './Face';
 import { CrossSvg } from './PhotoStage';
 
 /**
- * The fixed tells of the Dead, identical for every group:
- * 1. the passport photo is slightly desaturated (.face--faded in styles.css);
- * 2. the living were all born 2000–2008, the Dead before 2000;
- * 3. everyone was born in UTown, but on the Dead's passports it is blurred out.
+ * Everything the passports show about the Dead is a red herring for now, identical for every group; no tell is
+ * conclusive. TELLS is kept for the real ones.
+ *
+ * Red herring 1: the Dead were born in Fontaine or Snezhnaya, never Monad (Golden Age immigrants who never
+ * left), but the living are a mix of all three, so a foreign birthplace proves nothing on its own.
+ * Red herring 2: every one of the Dead has a slightly desaturated photo (.face--faded in styles.css), but about
+ * a third of the living also get one (a "bad scan"), so a crisp photo clears a player while a faded one proves nothing.
+ * Red herring 3: every one of the Dead reads "Returning home" as purpose of visit, but so do about a quarter of
+ * the living (former residents), so "The Grand Finale" clears a player while "Returning home" proves nothing.
  */
-export const TELLS = ['photo-desaturated', 'born-before-2000', 'birthplace-blurred'] as const;
+export const TELLS = [] as const;
+export const RED_HERRINGS = ['dead-never-born-in-monad', 'living-bad-scan', 'living-returning-home'] as const;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ELSEWHERE = ['Fontaine', 'Snezhnaya'];
 
-export function Passport({ group, player, faded, large = false, to }: {
+export function Passport({ group, player, faded, large = false, grandFinale = false, to }: {
   group: Group;
   player: Player;
   faded: boolean;
   large?: boolean;
+  /** Gallery only: pin a living player's purpose of visit to "The Grand Finale". */
+  grandFinale?: boolean;
   to?: string;
 }) {
-  // The birthday is derived from the player id so it never changes; only the year range is a tell.
+  // Derived from the player id so it never changes between loads.
   const h = hash(player.id);
-  const year = faded ? 1950 + ((h >>> 9) % 50) : 2000 + ((h >>> 9) % 9);
-  const born = `${(h % 28) + 1} ${MONTHS[(h >>> 5) % 12]} ${year}`;
+  const r = (h >>> 14) % 20;
+  const returning = faded || (!grandFinale && (h >>> 22) % 4 === 0);
+  const badScan = faded || (h >>> 19) % 3 === 0;
+  const birthplace = faded ? ELSEWHERE[r % 2] : r < 6 ? 'Monad' : ELSEWHERE[r % 2];
   const party = `No. ${String(group.number).padStart(2, '0')}`;
 
   const body = (
     <>
       <span className="pp-perf" aria-hidden />
       <div className="pp-head">
-        <span className="pp-brand">Mors<small>Hotel lobby · 2026</small></span>
+        <span className="pp-brand">Mors<small>The Baron · 2026</small></span>
         <span className="pp-kind">Passport<small>Travel document</small></span>
       </div>
       <div className="pp-main">
@@ -39,18 +49,18 @@ export function Passport({ group, player, faded, large = false, to }: {
           <Emblem />
           <dl>
             <div><dt>Name</dt><dd>{player.name}</dd></div>
-            <div><dt>Born</dt><dd>{born}</dd></div>
-            <div><dt>Birthplace</dt><dd className={faded ? 'pp-blurred' : undefined}>UTown</dd></div>
-            <div><dt>Issued</dt><dd>31 Oct 2026</dd></div>
+            <div><dt>Birthplace</dt><dd>{birthplace}</dd></div>
+            <div className="pp-row--nowrap"><dt>Purpose</dt><dd>{returning ? 'Returning home' : 'The Grand Finale'}</dd></div>
+            <div><dt>Issued</dt><dd>30 Oct 2026</dd></div>
             <div><dt>Party</dt><dd>{party}</dd></div>
           </dl>
           <figure className="pp-frame">
-            <Face group={group} player={player} className={`pp-photo${faded ? ' face--faded' : ''}`} />
+            <Face group={group} player={player} className={`pp-photo${badScan ? ' face--faded' : ''}`} />
             <figcaption className={`pp-sign${player.name.length > 16 ? ' pp-sign--long' : ''}`}>{player.name}</figcaption>
           </figure>
         </div>
       </div>
-      <p className="pp-motto">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+      <p className="pp-motto">The Moon rises to the peak of Her journey and awaits a performance to quell her endless tears.</p>
       <div className="pp-notes">
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
@@ -71,20 +81,7 @@ export function Passport({ group, player, faded, large = false, to }: {
 
 /** The seal of Monad, watermarked behind the fields. */
 function Emblem() {
-  const rays = Array.from({ length: 8 }, (_, i) => i * 45);
-  return (
-    <svg className="pp-emblem" viewBox="-50 -50 100 100" aria-hidden>
-      <g fill="none" stroke="currentColor" strokeWidth="1.6">
-        {rays.map((a) => (
-          <path key={a} d="M0 -46 L7 -22 L-7 -22 Z" transform={`rotate(${a})`} />
-        ))}
-        <circle r="22" />
-        <circle r="15" />
-        <path d="M0 -10 L9 6 L-9 6 Z" />
-        <circle r="3" fill="currentColor" />
-      </g>
-    </svg>
-  );
+  return <img className="pp-emblem" src="/nod-krai-og.webp" alt="" aria-hidden />;
 }
 
 function hash(id: string) {

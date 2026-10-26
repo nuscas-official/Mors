@@ -2,7 +2,8 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { photoUrl } from '../lib/supabase';
 import type { Group, Player } from '../lib/types';
 import { Face } from './Face';
-import { Cross } from './PhotoStage';
+import { facesOf } from './DeathPhoto';
+import { Cross, spare } from './PhotoStage';
 
 interface Props {
   group: Group;
@@ -68,21 +69,24 @@ export function VotePicker({ group: g, players, choice, onChoose, candidates, lo
     <div className="vpick">
       <div className={`stage vstage${chosen ? ' lit' : ''}`} style={style} onClick={tap}>
         <img src={src} alt="Group photo" draggable={false} />
-        <img className="vstage-lit" src={src} alt="" draggable={false} aria-hidden />
+        <span className="vstage-lit" aria-hidden><img src={src} alt="" draggable={false} /></span>
         {pinned.map((p) => {
           const at = { '--sx': `${p.marker_x! * 100}%`, '--sy': `${p.marker_y! * 100}%` } as CSSProperties;
           return (
             <span key={p.id} className="vstage-pin" aria-hidden>
-              <img className="vstage-lit vstage-lit--pinned" src={src} alt="" draggable={false} style={at} />
+              <span className="vstage-lit vstage-lit--pinned" style={at}><img src={src} alt="" draggable={false} /></span>
               <span className="vbeam vbeam--pinned" style={at} />
             </span>
           );
         })}
-        {dead.map((p) => <Cross key={p.id} m={{ x: p.marker_x!, y: p.marker_y! }} />)}
+        {dead.map((p) => <Cross key={p.id} m={{ x: p.marker_x!, y: p.marker_y! }} spare={spare(g, facesOf(players))} />)}
         {pinned.map((p, i) => (
           <span key={p.id} className="vstage-badge" style={{ left: `${p.marker_x! * 100}%`, top: `${p.marker_y! * 100}%` }}>{i + 1}</span>
         ))}
         <div className="vbeam" aria-hidden />
+        <span className="vmark" aria-hidden>
+          <svg viewBox="0 0 24 16"><path d="M3 3l9 9 9-9" /></svg>
+        </span>
       </div>
       <div className="vpick-bar">
         <button type="button" className="vpick-arrow" onClick={() => step(-1)} aria-label="Previous guest">‹</button>

@@ -12,12 +12,12 @@ import { Face } from '../components/Face';
 import { FinaleBallot, finaleTurnout } from '../components/FinaleBallot';
 import { FinaleResults } from '../components/FinaleResults';
 import { FinaleReveal } from '../components/FinaleReveal';
-import { VotePicker } from '../components/VotePicker';
+import { SuspectBallot } from '../components/SuspectBallot';
 import { isRevealed, NightLightbox, NightNews, nightDeaths } from '../components/NightReveal';
 import { currentVerdict, VerdictBody, VerdictLightbox } from '../components/VerdictReveal';
 import { Passport } from '../components/Passport';
 import { WhereNow } from '../components/WhereNow';
-import { Chronicles, ChroniclesLink } from '../components/Chronicles';
+import { InvestigationNotes, NotesLink } from '../components/InvestigationNotes';
 import { JourneyWatch } from '../components/Journey';
 import { GroupTheme } from '../components/Theme';
 import { ErrorLine, Loading } from '../components/ui';
@@ -36,8 +36,8 @@ export function Play() {
   const s = readSeat();
   const { pathname } = useLocation();
   if (!s) return <Navigate to="/join" replace />;
-  if (!['/play', '/play/map', '/play/chronicles'].includes(pathname)) return <Navigate to="/play" replace />;
-  return <PlayFor seat={s} notebook={pathname === '/play/chronicles'} />;
+  if (!['/play', '/play/map', '/play/notes'].includes(pathname)) return <Navigate to="/play" replace />;
+  return <PlayFor seat={s} notebook={pathname === '/play/notes'} />;
 }
 
 function PlayFor({ seat, notebook }: { seat: Seat; notebook: boolean }) {
@@ -70,7 +70,7 @@ function PlayFor({ seat, notebook }: { seat: Seat; notebook: boolean }) {
       <>
         <JourneyWatch group={g} />
         <GroupTheme bundle={data} />
-        <Chronicles group={g} back="/play" />
+        <InvestigationNotes bundle={data} back="/play" />
       </>
     );
   }
@@ -93,7 +93,7 @@ function PlayFor({ seat, notebook }: { seat: Seat; notebook: boolean }) {
       )}
       <StageView bundle={data} me={me} seat={seat} />
       <WhereNow group={g} base="/play" />
-      <ChroniclesLink group={g} base="/play" />
+      <NotesLink group={g} base="/play" />
       <NightLightbox bundle={data} />
       <FinaleReveal bundle={data} />
       <VerdictLightbox bundle={data} />
@@ -191,28 +191,8 @@ function FinaleView({ bundle, me, seat }: { bundle: GroupBundle; me: Player; sea
 
 function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: Seat }) {
   const { group: g, players } = bundle;
-  const [choice, setChoice] = useState<string | null>(null);
-  const { busy, error, run } = useAction();
-
-  const seal = async () => {
-    if (!choice) return;
-    const who = players.find((p) => p.id === choice)?.name;
-    if (!confirm(`Seal your vote for ${who}? You can’t change it.`)) return;
-    // The realtime update to voted_round swaps this ballot out.
-    await run(() => api.castVote(g.id, me.id, choice, seat.token));
-  };
-
-  return (
-    <>
-      <p className='text-crimson'>The most likely "extra person" who came to Monad without an invite is...</p>
-      <p className="muted" style={{ fontSize: '0.8rem' }}>Your vote is secret. Keep your screen to yourself.</p>
-      <VotePicker group={g} players={players} choice={choice} onChoose={setChoice} />
-      <ErrorLine error={error} />
-      <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
-        Seal my vote
-      </button>
-    </>
-  );
+  // The realtime update to voted_round swaps this ballot out.
+  return <SuspectBallot group={g} players={players} onSeal={(id) => api.castVote(g.id, me.id, id, seat.token)} />;
 }
 
 /** The same headline numbers the Group Leader's dashboard shows, without spoiling unrevealed deaths. */

@@ -214,13 +214,7 @@ export function CityMap({
           labels
           flyInAfter={animated ? SEAM_MS + SPLIT_MS : reducedMotion() ? undefined : 0}
         />
-        <header className="map-title">
-          {onBack && <button className="map-back" onClick={onBack} aria-label="Back to the game">‹</button>}
-          <span>
-            <span className="map-title-name">Monad</span>
-            <span className="map-title-sub">City map</span>
-          </span>
-        </header>
+        {onBack && <button className="map-close" onClick={onBack} aria-label="Close the map">✕</button>}
         {hereMarker && (
           <button
             className="map-here-btn"

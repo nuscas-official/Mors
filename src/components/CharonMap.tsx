@@ -17,13 +17,7 @@ export function CharonMap({ choice, onChoose, onClose }: { choice: string | null
   return (
     <div className="map-page">
       <MonadMap markers={places} here={[]} selectedId={sel} onPick={(m) => m && setSel(m.id)} mapRef={mapRef} labels />
-      <header className="map-title">
-        <button className="map-back" onClick={onClose} aria-label="Back to the ballot">‹</button>
-        <span>
-          <span className="map-title-name">Charon</span>
-          <span className="map-title-sub">Where is he hiding?</span>
-        </span>
-      </header>
+      <button className="map-close" onClick={onClose} aria-label="Back to the ballot">✕</button>
       <div className="charon-bar">
         <p>{picked ? <><small>Charon is at</small><strong>{picked.name}</strong></> : <strong>Tap a place on the map</strong>}</p>
         <button className="btn btn-primary" disabled={!picked} onClick={() => { onChoose(picked!.id); onClose(); }}>

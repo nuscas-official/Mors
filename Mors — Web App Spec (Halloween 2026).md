@@ -38,13 +38,15 @@ Right after the cross-out reveal, Mors switches to an (anonymous) vote screen, p
 
 ## Passport / hint of the Dead
 
-Each player gets an in-app "passport" page (framed as their Monad travel document, styled like an archive card): name, birthday, birthplace, issue date (31 Oct 2026), party number, a framed headshot with their name signed under it, and placeholder lore text. Players who have been eliminated get the same red X used on the group photo drawn over their headshot (without the black mist).
+Each player gets an in-app "passport" page (framed as their Monad travel document, styled like an archive card): name, birthplace, purpose of visit, issue date (31 Oct 2026), party number, a framed headshot with their name signed under it, and placeholder lore text. Players who have been eliminated get the same red X used on the group photo drawn over their headshot (without the black mist).
 
-The passports of the Dead differ by three fixed tells, applied consistently across every group:
+The passports of the Dead differ in a few fixed ways, applied consistently across every group. Each is a red herring: it clears a player one way but proves nothing the other, and no single clue is conclusive.
 
-1. **Photo:** their headshot is rendered slightly desaturated. Kept mild on purpose, since it is one hint among several.
-2. **Birth year:** every living player was born between 2000 and 2008 (inclusive); the Dead were born before 2000. The day and month are derived from the player and never change.
-3. **Birthplace:** everyone's birthplace is UTown, but on the Dead's passports it is blurred out.
+**Red herring 1: Birthplace.** The Dead were born in Fontaine or Snezhnaya, never Monad; the lore supports this, since the Golden Age brought waves of immigrants from both, so the Dead read as old-era arrivals who never left. The living are a mix of all three: roughly 30% were born in Monad, the rest split between Fontaine and Snezhnaya. A Monad birthplace therefore clears a player, but a foreign one proves nothing. Derived from the player and never changes.
+
+**Red herring 2: Desaturated photo.** Every revenant's headshot is rendered slightly desaturated (kept mild on purpose). About a third of the living also get a slightly faded photo ("bad scan"), so a faded photo proves nothing on its own, while a crisp one still clears a player. Derived from the player and never changes.
+
+**Red herring 3: Purpose of visit.** Every revenant's purpose reads "Returning home"; the living read "The Grand Finale", except about a quarter who also read "Returning home" (former residents back for the night). So "The Grand Finale" clears a player while "Returning home" proves nothing. Derived from the player and never changes.
 
 The same rules every session mean no per-group bespoke design. No single tell is conclusive at a glance; together they reward players who compare passports side by side.
 

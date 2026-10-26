@@ -11,7 +11,7 @@ import { currentVerdict } from '../components/VerdictReveal';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
 import { Back, ErrorLine } from '../components/ui';
-import { ChroniclesLink } from '../components/Chronicles';
+import { NotesLink } from '../components/InvestigationNotes';
 import { WhereNow } from '../components/WhereNow';
 
 export function Dashboard({ bundle, reload }: GroupPageProps) {
@@ -39,7 +39,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
       <NextStep bundle={bundle} reload={reload} />
 
       <WhereNow group={g} base={`/g/${g.id}`} />
-      <ChroniclesLink group={g} base={`/g/${g.id}`} />
+      <NotesLink group={g} base={`/g/${g.id}`} />
 
       {g.stage !== 'lobby' && <section>
         <h2>Roster</h2>

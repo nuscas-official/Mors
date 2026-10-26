@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { GroupBundle, Night } from '../lib/types';
-import { shownAlive, toMarker } from './DeathPhoto';
+import { facesOf, shownAlive, toMarker } from './DeathPhoto';
 import { CurseExplanation } from './CurseInfo';
 import { PhotoStage } from './PhotoStage';
 
@@ -104,7 +104,7 @@ export function NightLightbox({ bundle }: { bundle: GroupBundle }) {
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={`Night ${g.round}`}>
       <div className="lightbox-inner">
         <h1>Night {g.round}</h1>
-        <PhotoStage group={g} crossed={earlier.map(toMarker)} animate={tonight.map(toMarker)} />
+        <PhotoStage group={g} crossed={earlier.map(toMarker)} animate={tonight.map(toMarker)} faces={facesOf(bundle.players)} />
         <div className="later" style={{ '--d': `${afterCrosses(tonight.length)}s` } as CSSProperties}>
           <NightNews victims={victims} />
           {g.round === 1 ? (

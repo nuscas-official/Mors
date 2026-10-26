@@ -56,6 +56,11 @@ const ROOM_PLACES: Record<RoomName, PlaceKey[]> = {
   Promenade: ['promenade'],
 };
 
+/** The map's names for a group's room on a given day, e.g. both buildings of the Museum / Library. */
+export function roomPlaceNames(g: Group, round: number, markers: MapMarker[]): string[] {
+  return ROOM_PLACES[roomName(g, round)].map((key) => markers.find((m) => m.place === key)?.name.trim() ?? key);
+}
+
 /** Where a group physically is right now: its room during play, the Theatre for the finale, otherwise the hotel. */
 export function placesForGroup(g: Group): PlaceKey[] {
   if (g.stage === 'finale') return ['theatre'];

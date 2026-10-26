@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
-import { toMarker } from '../components/DeathPhoto';
+import { facesOf, toMarker } from '../components/DeathPhoto';
 import { afterCrosses, isRevealed, nightDeaths, NightNews } from '../components/NightReveal';
 import { PhotoStage } from '../components/PhotoStage';
 import { Back, ErrorLine } from '../components/ui';
@@ -52,6 +52,7 @@ export function Night({ bundle, reload }: GroupPageProps) {
         group={g}
         crossed={earlier.map(toMarker)}
         animate={revealed ? tonight.map(toMarker) : []}
+        faces={facesOf(bundle.players)}
       />
 
       {!revealed ? (

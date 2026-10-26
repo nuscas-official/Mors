@@ -213,14 +213,35 @@ function Specimens({ photo, count, markerSize, onMove }: {
   );
 }
 
+const HERRINGS = [
+  {
+    title: 'Red herring 1: birthplace',
+    dead: 'Fontaine or Snezhnaya, never Monad. Golden Age immigrants who never left.',
+    living: 'A mix of all three: about 30% Monad, the rest split between Fontaine and Snezhnaya.',
+    reading: 'A Monad birthplace clears a player. A foreign one proves nothing, since most of the living have one too.',
+  },
+  {
+    title: 'Red herring 2: desaturated photo (bad scan)',
+    dead: 'Always slightly desaturated.',
+    living: 'Crisp, except about a third who also get the faded photo as a "bad scan".',
+    reading: 'A faded photo proves nothing on its own, but a crisp one still clears a player.',
+  },
+  {
+    title: 'Red herring 3: purpose of visit',
+    dead: 'Always "Returning home".',
+    living: '"The Grand Finale", except about a quarter who also read "Returning home".',
+    reading: '"The Grand Finale" clears a player. "Returning home" proves nothing on its own.',
+  },
+];
+
 function PassportSection({ group, noPhoto, players }: { group: Group; noPhoto: Group; players: Player[] }) {
   const [large, setLarge] = useState(false);
   const [name, setName] = useState('');
   const [p0, p1] = players as [Player, Player];
   const featured = name.trim() ? { ...p0, name: name.trim() } : p0;
-  const pp = (label: string, g: Group, p: Player, faded: boolean) => (
+  const pp = (label: string, g: Group, p: Player, faded: boolean, grandFinale = false) => (
     <Specimen label={label} wide>
-      <Passport group={g} player={p} faded={faded} large={large} />
+      <Passport group={g} player={p} faded={faded} large={large} grandFinale={grandFinale} />
     </Specimen>
   );
 
@@ -234,9 +255,21 @@ function PassportSection({ group, noPhoto, players }: { group: Group; noPhoto: G
         <button className="btn btn-sm" onClick={() => setName(LONG_NAME)}>Long name</button>
         <button className={`btn btn-sm${large ? ' btn-primary' : ''}`} onClick={() => setLarge(!large)}>Large</button>
       </div>
-      <p className="hint">Normal and faded side by side. The Dead have three tells: a slightly desaturated photo, a birth year before 2000, and a blurred birthplace.</p>
+      <p className="hint">Normal and faded side by side. There are no conclusive tells yet: each clue below is a red herring that clears a player one way but proves nothing the other. Every rule is fixed per player, so the same passport always reads the same.</p>
+      <div className="gal-herrings">
+        {HERRINGS.map((h) => (
+          <div key={h.title} className="card">
+            <p className="gal-label">{h.title}</p>
+            <dl>
+              <dt>Dead</dt><dd>{h.dead}</dd>
+              <dt>Living</dt><dd>{h.living}</dd>
+              <dt>Reads as</dt><dd>{h.reading}</dd>
+            </dl>
+          </div>
+        ))}
+      </div>
       <div className={large ? 'gal-pp gal-pp--lg' : 'gal-pp'}>
-        {pp('Villager', group, featured, false)}
+        {pp('Villager', group, featured, false, true)}
         {pp('One of the Dead (faded)', group, featured, true)}
         {pp('Eliminated (crossed out)', group, { ...p1, alive: false }, false)}
         {pp('Eliminated, one of the Dead', group, { ...p1, alive: false }, true)}
@@ -283,7 +316,7 @@ function StageSection({ group, players, onMove }: {
         </label>
         <button className="btn btn-sm" onClick={() => setReplay(replay + 1)}>Replay</button>
       </div>
-      <PhotoStage key={replay} group={group} crossed={crossed} animate={animate} />
+      <PhotoStage key={replay} group={group} crossed={crossed} animate={animate} faces={markers} />
 
       <p className="gal-label mt">Spotlight ballot · earlier deaths are out of the running</p>
       <VotePicker group={group} choice={suspect}

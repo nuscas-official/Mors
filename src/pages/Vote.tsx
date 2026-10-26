@@ -6,7 +6,7 @@ import { useAction } from '../lib/hooks';
 import type { Player } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
-import { VotePicker } from '../components/VotePicker';
+import { SuspectBallot } from '../components/SuspectBallot';
 import { Back, ErrorLine } from '../components/ui';
 
 /**
@@ -111,18 +111,7 @@ export function Vote({ bundle, reload }: GroupPageProps) {
 /** Pass-the-device ballot for one player: a cover screen, then the private choice. */
 function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundle']; voter: Player; onDone: () => void }) {
   const { group: g, players } = bundle;
-  const { busy, error, run, setError } = useAction();
   const [phase, setPhase] = useState<'cover' | 'ballot'>('cover');
-  const [choice, setChoice] = useState<string | null>(null);
-
-  const seal = async () => {
-    if (!choice) return;
-    const ok = await run(async () => {
-      await api.castVote(g.id, voter.id, choice);
-      return true;
-    });
-    if (ok) onDone();
-  };
 
   if (phase === 'cover') {
     return (
@@ -131,7 +120,7 @@ function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundl
           <p className="chip">Vote {g.round} · private</p>
           <p className="muted">Pass the device to</p>
           <p className="name">{voter.name}</p>
-          <button className="btn btn-primary btn-block" onClick={() => { setError(null); setPhase('ballot'); }}>
+          <button className="btn btn-primary btn-block" onClick={() => setPhase('ballot')}>
             I am {voter.name}
           </button>
           <button className="btn btn-ghost btn-block" onClick={onDone}>Cancel</button>
@@ -140,18 +129,21 @@ function HandedBallot({ bundle, voter, onDone }: { bundle: GroupPageProps['bundl
     );
   }
 
+  // The same ballot the player would see on their own phone.
   return (
     <div className="show">
-      <p className="chip">Vote {g.round} · private</p>
-      <h1>{voter.name}, who do you suspect?</h1>
-      <VotePicker group={g} players={players} choice={choice} onChoose={setChoice} />
-      <ErrorLine error={error} />
-      <button className="btn btn-primary btn-block" onClick={seal} disabled={!choice || busy}>
-        Seal my vote and hand back
-      </button>
-      <button className="btn btn-ghost btn-block mt" onClick={() => { setChoice(null); setPhase('cover'); }}>
-        Not {voter.name}? Go back
-      </button>
+      <SuspectBallot
+        group={g}
+        players={players}
+        onSeal={async (id) => {
+          await api.castVote(g.id, voter.id, id);
+          onDone();
+        }}
+      >
+        <button className="btn btn-ghost btn-block mt" onClick={() => setPhase('cover')}>
+          Not {voter.name}? Go back
+        </button>
+      </SuspectBallot>
     </div>
   );
 }
