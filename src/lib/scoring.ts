@@ -1,4 +1,4 @@
-import { ROOMS, type RoomName, type Group, type Player, type RoomScore, type Settings, type DeadTier } from './types';
+import { ROOMS, type RoomName, type Group, type Player, type RoomScore, type Settings, type DeadTier, type FinaleResult } from './types';
 
 // The curse-mark formula is still TBD with the activities team; EXCO can switch
 // between a flat deduction and a multiplier from the EXCO view.
@@ -7,8 +7,19 @@ export function adjustedPoints(raw: number, marks: number, s: Settings): number 
   return Math.max(0, raw - marks * s.flat_per_mark);
 }
 
-export function totalPoints(scores: RoomScore[], s: Settings): number {
-  return scores.reduce((sum, r) => sum + adjustedPoints(r.raw_points, r.marks_at_entry, s), 0);
+/** Act 3 points from the finale votes revealed so far. */
+export function finalePoints(f: FinaleResult | null, s: Settings): { revenants: number; charon: number } {
+  const real = new Set(f?.revenants ?? []);
+  const caught = (f?.revenant_picks ?? []).filter((id) => real.has(id)).length;
+  return {
+    revenants: caught >= 2 ? s.finale_pts_two : caught === 1 ? s.finale_pts_one : 0,
+    charon: f?.charon_pick && f.charon_pick === f.charon_answer ? s.finale_pts_charon : 0,
+  };
+}
+
+export function totalPoints(scores: RoomScore[], s: Settings, finale: FinaleResult | null = null): number {
+  const f = finalePoints(finale, s);
+  return scores.reduce((sum, r) => sum + adjustedPoints(r.raw_points, r.marks_at_entry, s), 0) + f.revenants + f.charon;
 }
 
 export function formulaLabel(s: Settings): string {

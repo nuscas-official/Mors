@@ -30,10 +30,10 @@ export const ACTS: Record<1 | 2 | 3, ActCard> = {
  * all attributed to an unknown person. Days past the list wrap around.
  */
 export const DAY_QUOTES: string[] = [
-  'Every city keeps a ledger of its dead. Monad simply keeps it in plain sight.',
-  'The night does not take the careless. It takes the ones who trusted.',
-  'Look closely at who mourns the loudest.',
-  'By now, the living and the dead have learned to wear the same face.',
+  "It is a strange feeling. I know the script by heart, its every twist and turn, but lately I can't seem to recognise it. Maybe I have been doing this for too long.",
+  "The harbour wind carries my cues better than any stagehand. The tide keeps better time than the orchestra, too.",
+  "She once asked why I linger by the green stone. Well, someone must keep the old tooth company. It has been waiting a long time for an audience, and lately it has been writing.",
+  "The Moon is high and the stage is set. I will be waiting at the usual spot",
 ];
 
 export function dayQuote(day: number): string {

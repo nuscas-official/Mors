@@ -1,6 +1,6 @@
 import { supabase, PHOTO_BUCKET } from './supabase';
 import { keyFor } from './device';
-import type { GroupBundle, LogEntry, Outcome, Settings, Stage, DeadTier } from './types';
+import type { FinaleResult, GroupBundle, LogEntry, Outcome, Settings, Stage, DeadTier } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -34,10 +34,12 @@ export async function fetchAllBundles(ids?: string[]): Promise<GroupBundle[]> {
   const groups = supabase.from('groups').select('*').order('number');
   const players = supabase.from('players').select('*').order('seat');
   const scores = supabase.from('room_scores').select('*');
-  const [gs, ps, ss, settings] = await Promise.all([
+  const finales = supabase.from('finale_results').select('*');
+  const [gs, ps, ss, fs, settings] = await Promise.all([
     select(ids ? groups.in('id', ids) : groups),
     select(ids ? players.in('group_id', ids) : players),
     select(ids ? scores.in('group_id', ids) : scores),
+    select(ids ? finales.in('group_id', ids) : finales),
     select(supabase.from('settings').select('*').single()),
   ]);
   return (gs as GroupBundle['group'][]).map((group) => ({
@@ -46,7 +48,7 @@ export async function fetchAllBundles(ids?: string[]): Promise<GroupBundle[]> {
     scores: (ss as GroupBundle['scores']).filter((s) => s.group_id === group.id),
     nights: [],
     verdicts: [],
-    finale: null,
+    finale: (fs as FinaleResult[]).find((f) => f.group_id === group.id) ?? null,
     settings: settings as Settings,
   }));
 }
@@ -152,6 +154,13 @@ export const api = {
       p_mode: s.score_mode,
       p_flat: s.flat_per_mark,
       p_mult: s.mult_per_mark,
+    }),
+  excoSetFinalePoints: (pin: string, s: Settings) =>
+    rpc<void>('exco_set_finale_points', {
+      p_pin: pin,
+      p_one: s.finale_pts_one,
+      p_two: s.finale_pts_two,
+      p_charon: s.finale_pts_charon,
     }),
   /** Creates a point of interest when `m.id` is null; returns the marker's id. */
   excoCharon: (pin: string) => rpc<string | null>('exco_charon', { p_pin: pin }),

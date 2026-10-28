@@ -90,6 +90,11 @@ export interface Settings {
   flat_per_mark: number;
   mult_per_mark: number;
   wolf_tiers: DeadTier[];
+  /** Act 3: points when the revenant vote catches 1, or 2, revenants. */
+  finale_pts_one: number;
+  finale_pts_two: number;
+  /** Act 3: points when the location vote finds Charon. */
+  finale_pts_charon: number;
 }
 
 export interface LogEntry {

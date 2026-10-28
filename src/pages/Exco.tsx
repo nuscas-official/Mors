@@ -79,6 +79,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
           </section>
           {data[0] && <DeadTiersForm pin={pin} tiers={data[0].settings.wolf_tiers} reload={reload} />}
           <SettingsForm pin={pin} settings={data[0]?.settings} reload={reload} />
+          {data[0] && <FinalePointsForm pin={pin} settings={data[0].settings} reload={reload} />}
           <CharonForm pin={pin} />
           <GuardSafeForm pin={pin} />
         </>
@@ -88,7 +89,7 @@ function ExcoBoard({ pin, onLock }: { pin: string; onLock: () => void }) {
 }
 
 function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string; reload: () => Promise<void> }) {
-  const { group: g, players, scores, settings } = b;
+  const { group: g, players, scores, settings, finale } = b;
   const [theDead, setTheDead] = useState<string | null>(null);
   const { busy, error, run } = useAction();
 
@@ -112,7 +113,7 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
       <p className="muted">
         Code <b>{g.code}</b> · {players.filter((p) => p.linked).length}/{players.length} on phones ·{' '}
         {players.filter((p) => p.alive).length}/{players.length} living · {g.curse_marks} marks ·{' '}
-        {totalPoints(scores, settings)} pts
+        {totalPoints(scores, settings, finale)} pts
       </p>
       <div className="btn-row">
         <Link className="btn btn-sm" to={`/g/${g.id}`}>Open as Group Leader</Link>
@@ -146,7 +147,10 @@ function GroupRow({ bundle: b, pin, reload }: { bundle: GroupBundle; pin: string
 }
 
 function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Settings; reload: () => Promise<void> }) {
-  const [s, setS] = useState<Settings>(settings ?? { score_mode: 'flat', flat_per_mark: 5, mult_per_mark: 0.1, wolf_tiers: [] });
+  const [s, setS] = useState<Settings>(settings ?? {
+    score_mode: 'flat', flat_per_mark: 5, mult_per_mark: 0.1, wolf_tiers: [],
+    finale_pts_one: 0, finale_pts_two: 0, finale_pts_charon: 0,
+  });
   const { busy, error, run } = useAction();
   const [saved, setSaved] = useState(false);
 
@@ -183,6 +187,41 @@ function SettingsForm({ pin, settings, reload }: { pin: string; settings?: Setti
         )}
         <ErrorLine error={error} />
         <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save scoring'}</button>
+      </form>
+    </section>
+  );
+}
+
+/** Points the finale's two votes add to every group's total. */
+function FinalePointsForm({ pin, settings, reload }: { pin: string; settings: Settings; reload: () => Promise<void> }) {
+  const [s, setS] = useState(settings);
+  const { busy, error, run } = useAction();
+  const [saved, setSaved] = useState(false);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaved(false);
+    const ok = await run(async () => { await api.excoSetFinalePoints(pin, s); return true; });
+    if (ok) { setSaved(true); await reload(); }
+  };
+
+  const field = (label: string, key: 'finale_pts_one' | 'finale_pts_two' | 'finale_pts_charon') => (
+    <label>
+      {label}
+      <input type="number" min={0} value={s[key]} onChange={(e) => setS({ ...s, [key]: Number(e.target.value) })} />
+    </label>
+  );
+
+  return (
+    <section className="card">
+      <h3>Act 3 points</h3>
+      <p className="hint">Added to a group’s total as each finale vote is revealed.</p>
+      <form className="form" onSubmit={save}>
+        {field('Revenant vote: 1 revenant caught', 'finale_pts_one')}
+        {field('Revenant vote: 2 revenants caught', 'finale_pts_two')}
+        {field('Location vote: Charon found', 'finale_pts_charon')}
+        <ErrorLine error={error} />
+        <button className="btn" disabled={busy}>{saved ? 'Saved' : 'Save Act 3 points'}</button>
       </form>
     </section>
   );

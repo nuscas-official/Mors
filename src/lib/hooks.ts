@@ -56,7 +56,7 @@ export function useAllGroups(ids?: string[]) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const load = useCallback(() => fetchAllBundles(ids), [idKey]);
   return useLive<GroupBundle[]>(load, `groups-${idKey ?? 'all'}`, (ch, onChange) => {
-    for (const table of ['groups', 'players', 'room_scores'] as const) {
+    for (const table of ['groups', 'players', 'room_scores', 'finale_results'] as const) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
     }
   });

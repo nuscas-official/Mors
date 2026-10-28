@@ -15,7 +15,7 @@ import { NotesLink } from '../components/InvestigationNotes';
 import { WhereNow } from '../components/WhereNow';
 
 export function Dashboard({ bundle, reload }: GroupPageProps) {
-  const { group: g, players, scores, settings } = bundle;
+  const { group: g, players, scores, settings, finale } = bundle;
   const living = players.filter((p) => p.alive).length;
   const { codes } = useRejoinCodes(g.id, players);
 
@@ -31,7 +31,7 @@ export function Dashboard({ bundle, reload }: GroupPageProps) {
       <div className="stats">
         <div className="stat"><b>{living}/{players.length}</b><span>Living</span></div>
         <div className="stat stat--curse"><b>{g.curse_marks}</b><span>Curse marks</span></div>
-        <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
+        <div className="stat"><b>{totalPoints(scores, settings, finale)}</b><span>Points</span></div>
       </div>
 
       {g.stage !== 'lobby' && <DeathPhoto group={g} players={players} revealed={stageRevealed(bundle)} />}

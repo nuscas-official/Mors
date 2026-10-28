@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GroupPageProps } from '../App';
 import { api } from '../lib/api';
-import { adjustedPoints, formulaLabel, groupTitle, totalPoints } from '../lib/scoring';
+import { adjustedPoints, finalePoints, formulaLabel, groupTitle, totalPoints } from '../lib/scoring';
 import { ROUNDS } from '../lib/types';
 import { DeathPhoto } from '../components/DeathPhoto';
 import { Face } from '../components/Face';
@@ -13,7 +13,7 @@ import { useAction, useRejoinCodes } from '../lib/hooks';
 import type { GroupBundle, Player } from '../lib/types';
 
 export function Finale({ bundle, reload }: GroupPageProps) {
-  const { group: g, players, scores, settings, verdicts } = bundle;
+  const { group: g, players, scores, settings, verdicts, finale } = bundle;
   const [atLarge, setAtLarge] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +33,8 @@ export function Finale({ bundle, reload }: GroupPageProps) {
 
   const living = players.filter((p) => p.alive).length;
   const caught = verdicts.filter((v) => v.outcome === 'correct').length;
+  const act3 = finalePoints(finale, settings);
+  const revenantsDone = g.finale_phase !== 'start' && g.finale_phase !== 'revenants';
 
   return (
     <>
@@ -46,7 +48,7 @@ export function Finale({ bundle, reload }: GroupPageProps) {
       <FinaleReveal bundle={bundle} />
 
       <div className="stats">
-        <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Final points</span></div>
+        <div className="stat"><b>{totalPoints(scores, settings, finale)}</b><span>Final points</span></div>
         <div className="stat stat--curse"><b>{g.curse_marks}</b><span>Curse marks</span></div>
         <div className="stat"><b>{living}/{players.length}</b><span>Living</span></div>
       </div>
@@ -71,6 +73,16 @@ export function Finale({ bundle, reload }: GroupPageProps) {
                 </tr>
               );
             })}
+            <tr>
+              <td>Act 3 · revenant vote</td>
+              <td colSpan={2} />
+              <td className="num">{revenantsDone ? act3.revenants : '–'}</td>
+            </tr>
+            <tr>
+              <td>Act 3 · location vote</td>
+              <td colSpan={2} />
+              <td className="num">{g.finale_phase === 'charon_done' ? act3.charon : '–'}</td>
+            </tr>
           </tbody>
         </table>
         <p className="hint">Curse formula: {formulaLabel(settings)} (provisional).</p>

@@ -51,14 +51,14 @@ function MyGroups({ ids }: { ids: string[] }) {
       {!data && !error && <p className="muted">Loading…</p>}
       {data && (
         <ul className="list">
-          {data.map(({ group, players, scores, settings }) => (
+          {data.map(({ group, players, scores, settings, finale }) => (
             <li key={group.id}>
               <Link className="card-link" to={`/g/${group.id}`}>
                 <span>
                   <strong>{groupTitle(group)}</strong>
                   <small>
                     {stageLabel(group, players)} · code {group.code} · {players.filter((p) => p.alive).length}/
-                    {players.length} living · {totalPoints(scores, settings)} pts
+                    {players.length} living · {totalPoints(scores, settings, finale)} pts
                   </small>
                 </span>
                 <span className="chev">›</span>
