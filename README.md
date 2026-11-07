@@ -1,6 +1,10 @@
 # Mors
 
-Companion web app for NUSCAS Halloween 2026. Each Group Leader runs their group's console on a phone, and every
+<p align="center">
+   <img width="931" height="540" alt="image" src="https://github.com/user-attachments/assets/5eafa227-0147-48da-ab90-e1e423c242c7" />
+</p>
+
+Companion web app for NUSCAS Halloween 2026 Event. Each Group Leader runs their group's console on a phone, and every
 player votes on their own phone. Full spec: [Mors — Web App Spec (Halloween 2026).md](<Mors — Web App Spec (Halloween 2026).md>).
 
 **Stack:** Vite + React + TypeScript on Supabase (Postgres, Storage, Realtime).
