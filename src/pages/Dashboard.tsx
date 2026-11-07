@@ -254,7 +254,7 @@ function Lobby({ bundle, reload }: GroupPageProps) {
   };
 
   const start = async () => {
-    if (n < 4 || n > 16) return setError(`You need 4–16 players to start (have ${n}).`);
+    if (n < 4 || n > 20) return setError(`You need 4–20 players to start (have ${n}).`);
     const unlinked = players.filter((p) => !p.linked).length;
     const note = unlinked ? ` ${unlinked} without a phone will vote on this device.` : '';
     if (!confirm(`Lock in these ${n} players and begin Act I? Nobody can join on their own after this.${note}`)) return;

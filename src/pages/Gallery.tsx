@@ -92,7 +92,7 @@ function GalleryBoard() {
       <div className="card gal-controls">
         <label>
           Players <span className="opt">{count}</span>
-          <input type="range" min={4} max={16} value={count} disabled={custom}
+          <input type="range" min={4} max={20} value={count} disabled={custom}
             onChange={(e) => setCount(Number(e.target.value))} />
         </label>
         <label>
