@@ -197,14 +197,14 @@ function Ballot({ bundle, me, seat }: { bundle: GroupBundle; me: Player; seat: S
 
 /** The same headline numbers the Group Leader's dashboard shows, without spoiling unrevealed deaths. */
 function GroupStats({ bundle, revealed }: { bundle: GroupBundle; revealed: boolean }) {
-  const { group: g, players, scores, settings } = bundle;
+  const { group: g, players, scores, settings, finale } = bundle;
   const living = players.filter((p) => shownAlive(g, p, revealed)).length;
   // Until Night 1 is revealed, the deaths and the curse are still a surprise.
   const beforeFirstNight = g.stage === 'hotel' || (g.round === 1 && (g.stage === 'room' || (g.stage === 'night' && !revealed)));
   if (beforeFirstNight) {
     return (
       <div className="stats stats--one">
-        <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
+        <div className="stat"><b>{totalPoints(scores, settings, finale)}</b><span>Points</span></div>
       </div>
     );
   }
@@ -212,7 +212,7 @@ function GroupStats({ bundle, revealed }: { bundle: GroupBundle; revealed: boole
     <div className="stats">
       <div className="stat"><b>{living}/{players.length}</b><span>Remaining</span></div>
       <CurseStat marks={g.curse_marks} />
-      <div className="stat"><b>{totalPoints(scores, settings)}</b><span>Points</span></div>
+      <div className="stat"><b>{totalPoints(scores, settings, finale)}</b><span>Points</span></div>
     </div>
   );
 }
